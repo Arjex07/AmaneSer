@@ -3,7 +3,7 @@
 > **Zero-Idle Radio · Lock-Free FNV-1a Tile Renderer · Compile-Time Golden Ratio (`φ`) · 10 Autonomous Crown Apps**  
 > Built for **M5Stack StopWatch (C152 · ESP32-S3 · 466×466 CO5300 AMOLED · 450 mAh Li-Po)** — zero PC-proxy dependencies.
 
-🌐 **Interactive Portal & 1-Click Web Flasher:** [https://arjex07.github.io/AmaneSer/](https://arjex07.github.io/AmaneSer/) (**ESP Web Tools** · [Interactive Infographic](https://arjex07.github.io/AmaneSer/infografia.html?lang=en) · [Live `ES/EN` 466×466 Web Simulator](https://arjex07.github.io/AmaneSer/simulator.html)).  
+🌐 **Interactive Portal & 1-Click Web Flasher:** [https://arjex07.github.io/AmaneSer/](https://arjex07.github.io/AmaneSer/) (**ESP Web Tools** · [Interactive Infographic](https://arjex07.github.io/AmaneSer/infografia.html?lang=en) · [Live `ES/EN` 466×466 Web Simulator](https://arjex07.github.io/AmaneSer/simulator.html?lang=en)).  
 🇪🇸 **Documentación en Español:** Ver [`README.es.md`](README.es.md).  
 👤 **Author:** **José Chávez Pérez** — [LinkedIn](https://www.linkedin.com/in/jose-chavez-perez/)
 
@@ -93,7 +93,7 @@ Every firmware and simulator change is gated by three automated static/geometric
 | **7** | `216°` | **`RULETA`** | Configurable `2–12` division Decision Wheel (`SI/NO` ↔ `YES/NO` on 2), tangential touch spin physics & per-sector haptic ratchet |
 | **8** | `252°` | **`NADIR`** | Calibratable 2-axis IMU precision bubble level (`±0.75°`) |
 | **9** | `288°` | **`AIRE`** | Zero-dead-screen 3-tier cascade (**1. `SENSOR`** `KAL-MONITOR V17` Cardputer + Bosch BME688 → **2. `WEB`** Open-Meteo HTTPS + IP geo → **3. `DEMO`** offline), proportional arcs, `TAP` detail view (`eCO₂`/`Mold`/`Gas Leak` or `PM2.5`/`PM10`), 20-min RTC + NVS cache & instant `WIFI_OFF` |
-| **10** | `324°` | **`SISTEMA`** | Captive portal (`192.168.4.1` with AES-256-CBC Wi-Fi + Geo Lat/Lon), RTC Date/Time editor, Brightness (`89/144/233`), Auto-Sleep (`15/30/60 s`), Night Mode, Melodies & PMIC telemetry |
+| **10** | `324°` | **`SISTEMA`** | Captive portal (`192.168.4.1` with AES-256-CBC Wi-Fi + Geo Lat/Lon), RTC Date/Time editor, Brightness (`89/144/233`), Auto-Sleep (`15/30/60 s`), Language (`ES/EN`), Night Mode, Melodies & PMIC telemetry |
 
 ---
 
@@ -132,4 +132,4 @@ AmaneSer OS 2.0 was independently architected and written from scratch around `S
    * *Inspiration:* Real-time particle-grid FLIP/PIC fluid simulation driven by the M5Stack StopWatch 6-axis BMI270 IMU and touch interaction.
    * *Original Rewrite in AmaneSer OS:* [`AppFlujo`](src/apps/AppFlujo.cpp) implements a custom `AppBase`-integrated 420-particle / `32×32` MAC-grid FLIP solver confined strictly to the circular `R_HERO = 144 px` vessel, with on-demand BMI270 gyro control (`0x0E` ↔ `0x04`), a 30-second IMU stillness auto-sleep detector, AmaneSer semantic material palettes (`AGUA`, `ORO`, `MAGMA`), and dual-mode switching with the existing Watercolor canvas.
 
-**Core Libraries & Open APIs:** `M5Unified` & `M5GFX` (MIT), `NimBLE-Arduino` (Apache-2.0), `ArduinoJson` (MIT), `QRCode` (MIT), `ESP Web Tools` (Apache-2.0), `Jost*` font (SIL OFL 1.1), and `Open-Meteo` free non-commercial weather & air-quality APIs.
+**Core Libraries & Open APIs:** `M5Unified` & `M5GFX` (MIT), `NimBLE-Arduino` (Apache-2.0), `ArduinoJson` (MIT), `ESP Web Tools` (Apache-2.0), `Jost*` font (SIL OFL 1.1), and `Open-Meteo` free non-commercial weather & air-quality APIs.

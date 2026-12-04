@@ -97,7 +97,7 @@ python3 tools/benchmark_battery.py plot bench.csv --out docs/battery_benchmark.s
 | **7** | **`RULETA`** | Ruleta de decisiones (`2..12` divisiones, `SÍ/NO` ↔ `YES/NO` en 2) con giro táctil tangencial, trinquete háptico por sector y giro aleatorio con **Botón B** |
 | **8** | **`NADIR`** | Nivel de burbuja IMU calibrable en `±0.75°` (tocar o **Botón B** fija el plano cero) |
 | **9** | **`AIRE`** | Monitor ambiental en cascada (`KAL-MONITOR V17` Cardputer + Bosch BME688 → Open-Meteo HTTPS → `DEMO`), arcos proporcionales, doble vista con toque (`eCO₂`/Moho/Fuga o `PM2.5`/`PM10`) y caché RTC + NVS de 20 min. **Botón B** fuerza refresco |
-| **10** | **`SISTEMA`** | Portal cautivo (`192.168.4.1`: Wi-Fi cifrado AES-256-CBC + Lat/Lon + URL `KAL-MONITOR`), Fecha/Hora, Brillo (`SUAVE/NORMAL/ALTO`), Auto-apagado (`15/30/60 s`), Modo Noche, Melodía y Batería |
+| **10** | **`SISTEMA`** | Portal cautivo (`192.168.4.1`: Wi-Fi cifrado AES-256-CBC + Lat/Lon + URL `KAL-MONITOR`), Fecha/Hora, Brillo (`SUAVE/NORMAL/ALTO`), Auto-apagado (`15/30/60 s`), Idioma (`ES/EN`), Modo Noche, Melodía y Batería |
 
 Las antiguas apps dependientes de PC (`AppOnda` y `AppFugaz`) se conservan archivadas tras `#ifdef AMANESER_ENABLE_PC_APPS`.
 
@@ -107,4 +107,4 @@ Las antiguas apps dependientes de PC (`AppOnda` y `AppFugaz`) se conservan archi
 
 * **[3110/M5WatchClicker](https://github.com/3110/M5WatchClicker)** *(MIT)* — Inspiración conceptual para la integración de clicker BLE HID + *Talk Timer* en `AppEstela` (reescritura propia sobre `NimBLE-Arduino` con ciclo de vida bajo demanda y coexistencia Wi-Fi).
 * **[omiya-bonsai/STOPWATCH-FluidBox](https://github.com/omiya-bonsai/STOPWATCH-FluidBox)** — Inspiración física FLIP/PIC para `AppFlujo` (reescritura propia confinada al círculo `R_HERO = 144 px`, con detector de quietud de 30 s, giroscopio bajo demanda y modo dual Acuarela).
-* **Bibliotecas y APIs:** `M5Unified` / `M5GFX`, `NimBLE-Arduino`, `ArduinoJson`, `QRCode`, `ESP Web Tools`, tipografía `Jost*` (SIL OFL 1.1) y `Open-Meteo`.
+* **Bibliotecas y APIs:** `M5Unified` / `M5GFX`, `NimBLE-Arduino`, `ArduinoJson`, `ESP Web Tools`, tipografía `Jost*` (SIL OFL 1.1) y `Open-Meteo`.
