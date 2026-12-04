@@ -4,7 +4,8 @@
 > Built for **M5Stack StopWatch (C152 · ESP32-S3 · 466×466 CO5300 AMOLED · 450 mAh Li-Po)** — zero PC-proxy dependencies.
 
 🌐 **Interactive Portal & 1-Click Web Flasher:** [https://arjex07.github.io/AmaneSer/](https://arjex07.github.io/AmaneSer/) (**ESP Web Tools** · [Interactive Infographic](https://arjex07.github.io/AmaneSer/infografia.html?lang=en) · [Live `ES/EN` 466×466 Web Simulator](https://arjex07.github.io/AmaneSer/simulator.html)).  
-🇪🇸 **Documentación en Español:** Ver [`README.es.md`](README.es.md).
+🇪🇸 **Documentación en Español:** Ver [`README.es.md`](README.es.md).  
+👤 **Author:** **José Chávez Pérez** — [LinkedIn](https://www.linkedin.com/in/jose-chavez-perez/)
 
 ---
 
