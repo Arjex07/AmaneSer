@@ -192,6 +192,29 @@
         <iframe id="simFrame" src="simulator.html" title="AmaneSer OS 2.0 Interactive Simulator"></iframe>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- 4. TELEMETRÍA ENERGÉTICA REAL (M5STACK STOPWATCH)         -->
+      <!-- ========================================================= -->
+      <section class="rounded-3xl bg-panel border border-white/10 p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-ble" data-i18n="benchEyebrow">Telemetría Real · USB-CDC (10 min · 41 muestras)</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-1" data-i18n="benchTitle">Evidencia de Hardware: Zero-Idle Radio &amp; 80 MHz</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-ble/15 border border-ble/30 text-ble">80 MHz: 100%</span>
+            <span class="px-2.5 py-1 rounded-full bg-celeste/15 border border-celeste/30 text-celeste">WIFI_OFF: 100%</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300">BLE: OFF</span>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="benchDesc">
+          Captura en vivo desde el M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>) durante 10 minutos continuos: CPU estable en <span class="text-zinc-200">80 MHz</span>, módem Wi-Fi completamente apagado (<span class="font-mono text-celeste">WIFI_OFF</span>) y curva PMIC limpia (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).
+        </p>
+        <div class="rounded-2xl overflow-hidden border border-white/10 bg-black p-2">
+          <img src="battery_benchmark.svg" alt="AmaneSer OS 2.0 Hardware Power Telemetry" class="w-full h-auto block" loading="lazy" />
+        </div>
+      </section>
+
       <!-- Pie unificado -->
       <footer class="pt-6 pb-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
         <div>
@@ -236,6 +259,9 @@
         c4Desc: 'Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker), Flujo (FLIP + Acuarela), Ruleta, Nadir, Aire (KAL-MONITOR + Open-Meteo) y Sistema.',
         simBarTitle: 'Simulador Interactivo en Vivo — Corona de 10 Apps (466×466)',
         simPop: 'Pantalla completa ↗',
+        benchEyebrow: 'Telemetría Real · USB-CDC (10 min · 41 muestras)',
+        benchTitle: 'Evidencia de Hardware: Zero-Idle Radio &amp; 80 MHz',
+        benchDesc: 'Captura en vivo desde el M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>) durante 10 minutos continuos: CPU estable en <span class="text-zinc-200">80 MHz</span>, módem Wi-Fi completamente apagado (<span class="font-mono text-celeste">WIFI_OFF</span>) y curva PMIC limpia (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).',
         footerAuthor: 'Creado por',
       },
       en: {
@@ -263,6 +289,9 @@
         c4Desc: 'Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker), Flujo (FLIP + Watercolor), Ruleta, Nadir, Aire (KAL-MONITOR + Open-Meteo), and Sistema.',
         simBarTitle: 'Interactive Live Simulator — 10-App Crown (466×466)',
         simPop: 'Fullscreen ↗',
+        benchEyebrow: 'Real Hardware Telemetry · USB-CDC (10 min · 41 samples)',
+        benchTitle: 'Hardware Proof: Zero-Idle Radio &amp; 80 MHz CPU',
+        benchDesc: 'Live 10-minute capture from the M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>): CPU locked at <span class="text-zinc-200">80 MHz</span>, Wi-Fi modem fully off (<span class="font-mono text-celeste">WIFI_OFF</span>), and steady PMIC curve (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).',
         footerAuthor: 'Created by',
       },
     };
