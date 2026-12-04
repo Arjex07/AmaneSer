@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmaneSer OS 2.0 — M5Stack StopWatch (ESP32-S3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --surface: #000000;
+      --raised: #121624;
+      --structure: #4B0082;
+      --on-surface: #FFFFFF;
+      --dim: #778899;
+      --accent: #73C2FB;
+      --highlight: #FFD700;
+      --success: #1DB954;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Jost', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 44px 24px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid rgba(75, 0, 130, 0.55);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .brand h1 span { color: var(--highlight); }
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--dim);
+      font-size: 1.05rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      background: var(--highlight);
+      color: #000000;
+      border-color: var(--highlight);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 24px 68px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+    .card {
+      background: var(--raised);
+      border: 1px solid rgba(75, 0, 130, 0.7);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .card p {
+      margin: 0;
+      color: #c8d3df;
+      font-size: 0.95rem;
+    }
+    .flash-banner {
+      background: linear-gradient(135deg, rgba(75,0,130,0.28), rgba(18,22,36,0.95));
+      border: 1px solid var(--structure);
+      border-radius: 22px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+    .flash-banner h2 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--highlight);
+      font-weight: 500;
+    }
+    .flash-banner p {
+      margin: 0;
+      color: #c8d3df;
+      font-size: 0.95rem;
+    }
+    .sim-shell {
+      background: var(--raised);
+      border: 1px solid var(--structure);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(75, 0, 130, 0.5);
+    }
+    .sim-bar span {
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    iframe {
+      width: 100%;
+      height: 820px;
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid rgba(75, 0, 130, 0.45);
+      color: var(--dim);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>AmaneSer <span>OS 2.0</span></h1>
+      <p>Autonomous Golden-Ratio Smartwatch OS for M5Stack StopWatch (ESP32-S3 · 466×466 AMOLED)</p>
+    </div>
+    <div class="actions">
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate" class="btn btn-primary">⚡ Flash StopWatch via USB (WebSerial)</button>
+      </esp-web-install-button>
+      <a class="btn" href="simulator.html" target="_blank" rel="noopener">Open Fullscreen Simulator</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="flash-banner">
+      <div>
+        <h2>1-Click Browser Firmware Installer</h2>
+        <p>Connect your M5Stack StopWatch (C152) via USB-C in Chrome or Edge and install AmaneSer OS 2.0 directly—no PlatformIO or IDE required.</p>
+      </div>
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate" class="btn btn-primary">Install AmaneSer OS 2.0</button>
+      </esp-web-install-button>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Zero-Idle Radio &amp; 80/240 MHz</h3>
+        <p>Wi-Fi stays OFF by default (0 mA), scaling CPU to 80 MHz when idle. NimBLE HID lives strictly inside Estela, and Aire caches Open-Meteo / KAL-MONITOR for 20 min via RX8130CE RTC.</p>
+      </div>
+      <div class="card">
+        <h3>FNV-1a Tile Differential Renderer</h3>
+        <p>Hashes 34×34 px tiles across the 424 KB PSRAM framebuffer and flushes only dirty QSPI spans, cutting bus traffic to zero on static frames.</p>
+      </div>
+      <div class="card">
+        <h3>Compile-Time Golden Ratio</h3>
+        <p>Every radius, stroke, and native Jost font size is derived from Fibonacci/φ constants validated by C++ <code>static_assert</code> and automated WCAG/layout verifiers.</p>
+      </div>
+      <div class="card">
+        <h3>10 Autonomous Crown Apps</h3>
+        <p>Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker + Talk Timer), Flujo (FLIP FluidBox + Watercolor), Ruleta (2–12 tactile wheel), Nadir, Aire (3-tier cascade), and Sistema.</p>
+      </div>
+    </section>
+
+    <section class="sim-shell">
+      <div class="sim-bar">
+        <span>INTERACTIVE LIVE SIMULATOR — 10-APP CROWN (466×466)</span>
+        <a class="btn" style="padding:6px 14px;font-size:0.85rem" href="simulator.html" target="_blank" rel="noopener">Pop out ↗</a>
+      </div>
+      <iframe src="simulator.html?lang=en" title="AmaneSer OS 2.0 Interactive Simulator"></iframe>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built for M5Stack StopWatch (C152) · Zero PC-proxy dependency</span>
+    <span>Inspiration credits: <a href="https://github.com/3110/M5WatchClicker" target="_blank" rel="noopener">M5WatchClicker</a> &amp; <a href="https://github.com/omiya-bonsai/STOPWATCH-FluidBox" target="_blank" rel="noopener">STOPWATCH-FluidBox</a></span>
+  </footer>
+</body>
+</html>

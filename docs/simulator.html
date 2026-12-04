@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AmaneSer OS - Simulador UI/UX Avanzado V4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --c-black: #000000;
+            --c-indigo: #4B0082;
+            --c-indigo-glow: rgba(75, 0, 130, 0.6);
+            --c-celeste: #73C2FB;
+            --c-oro: #FFD700;
+            --c-rojo: #F20000;
+            --c-blanco: #FFFFFF;
+            --bg-dark: #090b10;
+            --panel-bg: rgba(18, 22, 36, 0.88);
+            --panel-border: rgba(115, 194, 251, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 25%, rgba(75, 0, 130, 0.4), transparent 70%),
+                radial-gradient(circle at 85% 85%, rgba(115, 194, 251, 0.15), transparent 50%);
+            color: var(--c-blanco);
+            font-family: 'Jost', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+        header h1 {
+            font-size: 2.3rem; font-weight: 300; letter-spacing: 5px;
+            color: var(--c-celeste); text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(115, 194, 251, 0.5);
+        }
+        header p { color: #8a99ad; font-size: 0.95rem; margin-top: 4px; }
+
+        .main-container {
+            display: flex; flex-wrap: wrap; gap: 40px;
+            justify-content: center; align-items: center;
+            max-width: 1250px; width: 100%;
+        }
+
+        .watch-container {
+            position: relative; padding: 25px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .watch-case {
+            width: 480px; height: 480px;
+            background: radial-gradient(circle, #2d3238 0%, #15181c 70%, #0d0e11 100%);
+            border-radius: 50%; padding: 15px; position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), inset 0 2px 4px rgba(255, 255, 255, 0.2), inset 0 -4px 8px rgba(0, 0, 0, 0.8), 0 0 50px var(--c-indigo-glow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hw-btn {
+            position: absolute; background: linear-gradient(90deg, #4a5059, #1e2227);
+            border-radius: 8px; cursor: pointer;
+            box-shadow: -3px 5px 12px rgba(0,0,0,0.7);
+            transition: all 0.15s ease; z-index: 20;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .hw-btn:hover { background: linear-gradient(90deg, #73c2fb, #3a3f47); box-shadow: 0 0 15px rgba(115, 194, 251, 0.5); }
+        .hw-btn:active, .hw-btn.pressed { transform: scale(0.9) translateX(-3px); background: var(--c-oro) !important; box-shadow: 0 0 20px var(--c-oro) !important; }
+
+        .btn-a { top: 95px; right: 0; width: 16px; height: 65px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        .btn-b { bottom: 95px; right: 0; width: 16px; height: 65px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+        .btn-label {
+            position: absolute; right: -145px; font-size: 0.8rem; font-weight: 600;
+            color: #fff; background: rgba(15, 17, 26, 0.92); padding: 6px 12px;
+            border-radius: 6px; pointer-events: none; white-space: nowrap;
+            border: 1px solid rgba(115, 194, 251, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .btn-progress { display: block; height: 3px; background: var(--c-oro); width: 0%; transition: width 0.1s linear; margin-top: 4px; border-radius: 2px; }
+
+        .screen-bezel {
+            width: 100%; height: 100%; border-radius: 50%; background: #000;
+            overflow: hidden; position: relative; box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.98);
+            border: 2px solid #1a1d24;
+        }
+        canvas#amoledCanvas { width: 100%; height: 100%; display: block; background-color: var(--c-black); cursor: crosshair; }
+
+        .control-panel {
+            background: var(--panel-bg); backdrop-filter: blur(18px);
+            border: 1px solid var(--panel-border); border-radius: 20px;
+            padding: 25px; width: 410px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            display: flex; flex-direction: column; gap: 18px;
+        }
+
+        .panel-title {
+            font-size: 1.05rem; letter-spacing: 2px; color: var(--c-celeste);
+            text-transform: uppercase; border-bottom: 1px solid rgba(115, 194, 251, 0.2); padding-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .app-shortcut-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff; padding: 10px 4px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; transition: all 0.2s ease;
+        }
+        .app-shortcut-btn:hover { background: rgba(115, 194, 251, 0.25); border-color: var(--c-celeste); color: var(--c-celeste); }
+        .app-shortcut-btn.active { background: var(--c-indigo); border-color: var(--c-celeste); color: #fff; font-weight: 600; box-shadow: 0 0 12px var(--c-indigo-glow); }
+
+        .trigger-btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .hw-trigger-btn {
+            background: rgba(115, 194, 251, 0.1); border: 1px solid rgba(115, 194, 251, 0.4);
+            color: var(--c-celeste); padding: 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+        }
+        .hw-trigger-btn:hover { background: var(--c-celeste); color: #000; }
+        
+        .gyro-btn {
+            background: var(--c-oro); color: #000; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+        }
+
+        .slider-group { display: flex; flex-direction: column; gap: 6px; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: #a0aec0; }
+        input[type=range] { width: 100%; accent-color: var(--c-celeste); cursor: pointer; }
+
+        .haptic-indicator {
+            display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--c-oro);
+            background: rgba(255, 215, 0, 0.1); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .haptic-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-oro); box-shadow: 0 0 10px var(--c-oro); transition: transform 0.1s ease; }
+        .haptic-dot.active { transform: scale(1.8); background: var(--c-rojo); box-shadow: 0 0 15px var(--c-rojo); }
+
+        .instructions { font-size: 0.8rem; line-height: 1.4; color: #8a99ad; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        #hiddenQrContainer1, #hiddenQrContainer2, #hiddenQrContainer3 { display: none; }
+
+        @media (max-width: 900px) { .watch-case { width: 360px; height: 360px; } .btn-a { top: 75px; height: 45px; } .btn-b { bottom: 75px; height: 45px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>AmaneSer OS 2.0</h1>
+        <p data-es="Simulador Oficial M5Stack StopWatch — Sistema de Diseño Áureo"
+           data-en="Official M5Stack StopWatch Simulator — Golden-Ratio Design System">Simulador Oficial M5Stack StopWatch — Sistema de Diseño Áureo</p>
+    </header>
+
+    <div class="main-container">
+        <!-- SMARTWATCH COMPONENT -->
+        <div class="watch-container">
+            <div class="watch-case">
+                <div class="hw-btn btn-a" id="btnA" title="Botón A / Button A">
+                    <div class="btn-label"><span data-es="Botón A [Tecla A]" data-en="Button A [Key A]">Botón A [Tecla A]</span><span class="btn-progress" id="progA"></span></div>
+                </div>
+                <div class="hw-btn btn-b" id="btnB" title="Botón B / Button B">
+                    <div class="btn-label"><span data-es="Botón B [Tecla B]" data-en="Button B [Key B]">Botón B [Tecla B]</span><span class="btn-progress" id="progB"></span></div>
+                </div>
+                <div class="screen-bezel">
+                    <canvas id="amoledCanvas" width="466" height="466"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <div class="panel-title" data-es="Navegación de Aplicaciones" data-en="App Navigation">Navegación de Aplicaciones</div>
+            <div class="btn-grid" id="appGrid">
+                <button class="app-shortcut-btn active" onclick="switchApp(0)">0. Nexo</button>
+                <button class="app-shortcut-btn" onclick="switchApp(1)">1. Alba</button>
+                <button class="app-shortcut-btn" onclick="switchApp(2)">2. Órbita</button>
+                <button class="app-shortcut-btn" onclick="switchApp(3)">3. Meditar</button>
+                <button class="app-shortcut-btn" onclick="switchApp(4)">4. Respirar</button>
+                <button class="app-shortcut-btn" onclick="switchApp(5)">5. Estela</button>
+                <button class="app-shortcut-btn" onclick="switchApp(6)">6. Flujo</button>
+                <button class="app-shortcut-btn" onclick="switchApp(7)">7. Ruleta</button>
+                <button class="app-shortcut-btn" onclick="switchApp(8)">8. Nadir</button>
+                <button class="app-shortcut-btn" onclick="switchApp(9)">9. Aire</button>
+                <button class="app-shortcut-btn" onclick="switchApp(10)">10. Sistema</button>
+            </div>
+
+            <div class="panel-title" data-es="Acciones Directas (Teclado: A, B)" data-en="Direct Actions (Keyboard: A, B)">Acciones Directas (Teclado: A, B)</div>
+            <div class="trigger-btn-group">
+                <button class="hw-trigger-btn" onclick="triggerBtnA_Click()" data-es="Pulsar Botón A (Nexo)" data-en="Press Button A (Nexo)">Pulsar Botón A (Nexo)</button>
+                <button class="hw-trigger-btn" onclick="startHoldB(); setTimeout(() => endHoldB(false), 60)" data-es="Pulsar Botón B (Acción)" data-en="Press Button B (Action)">Pulsar Botón B (Acción)</button>
+                <button class="hw-trigger-btn" onclick="triggerAlbaBird()" data-es="🦅 Halcón (Alba)" data-en="🦅 Falcon (Alba)">🦅 Halcón (Alba)</button>
+                <button class="hw-trigger-btn" id="langBtn" onclick="toggleLanguage()">🌐 Idioma: ES</button>
+            </div>
+
+            <div class="panel-title" data-es="Sintetizador Matemático (Alarma)" data-en="Fibonacci Alarm Synthesizer">Sintetizador Matemático (Alarma)</div>
+            <div class="trigger-btn-group">
+                <button class="hw-trigger-btn" onclick="playMelody('AVES')">🎵 Aves</button>
+                <button class="hw-trigger-btn" onclick="playMelody('DESPIERTA')">🎵 Despierta</button>
+                <button class="hw-trigger-btn" onclick="playMelody('ANIMA')">🎵 Anima</button>
+            </div>
+
+            <div class="panel-title">
+                <span data-es="Simulador IMU" data-en="IMU Simulator">Simulador IMU</span>
+                <button class="gyro-btn" onclick="requestDeviceOrientation()" id="gyroBtn" data-es="📡 Activar Giroscopio" data-en="📡 Enable Gyroscope">📡 Activar Giroscopio</button>
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span data-es="Inclinación X (Lateral):" data-en="Tilt X (Lateral):">Inclinación X (Lateral):</span> <span id="valX">0.00</span></div>
+                <input type="range" id="sliderX" min="-1.0" max="1.0" step="0.02" value="0.0" oninput="updateImu()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span data-es="Inclinación Y (Vertical):" data-en="Tilt Y (Vertical):">Inclinación Y (Vertical):</span> <span id="valY">0.00</span></div>
+                <input type="range" id="sliderY" min="-1.0" max="1.0" step="0.02" value="0.0" oninput="updateImu()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span data-es="Giro Z (Boca abajo):" data-en="Roll Z (Face down):">Giro Z (Boca abajo):</span> <span id="valZ">0.00</span></div>
+                <input type="range" id="sliderZ" min="-1.0" max="1.0" step="0.02" value="0.0" oninput="updateImu()">
+            </div>
+
+            <div class="haptic-indicator">
+                <div class="haptic-dot" id="hapticDot"></div>
+                <span id="hapticText" data-es="Motor Háptico: Reposo" data-en="Haptic Motor: Idle">Motor Háptico: Reposo</span>
+            </div>
+
+            <div class="instructions" id="simInstructions"
+                 data-es="💡 <b>AmaneSer OS 2.0:</b> este simulador comparte geometría, tipografía, color y gestos con el firmware C++. <code>check_parity.py</code> y <code>check_layout.js</code> validan paridad y cero traslapes en ES/EN.<br>• <b>Escalera radial Fibonacci:</b> 233 · 144 · 89 · 55 · 34 · 21 · 13 px.<br>• <b>10 apps autónomas:</b> Alba, Órbita, Meditar, Respirar, Estela (BLE HID), Flujo (FLIP FluidBox), Ruleta (2–12), Nadir, Aire (Sensor/Open-Meteo/Demo) y Sistema.<br>• <b>Teclas 'A' y 'B':</b> simulan los botones físicos del StopWatch."
+                 data-en="💡 <b>AmaneSer OS 2.0:</b> this simulator shares exact geometry, typography, color roles, and gestures with the C++ firmware. <code>check_parity.py</code> and <code>check_layout.js</code> enforce parity and zero overlaps in both ES and EN.<br>• <b>Fibonacci radial ladder:</b> 233 · 144 · 89 · 55 · 34 · 21 · 13 px.<br>• <b>10 autonomous apps:</b> Alba, Órbita, Meditar, Respirar, Estela (BLE HID), Flujo (FLIP FluidBox), Ruleta (2–12), Nadir, Aire (Sensor/Open-Meteo/Demo), and Sistema.<br>• <b>Keys 'A' &amp; 'B':</b> simulate the physical StopWatch buttons.">
+                💡 <b>AmaneSer OS 2.0:</b> este simulador comparte geometría, tipografía, color y gestos con el firmware C++. <code>check_parity.py</code> y <code>check_layout.js</code> validan paridad y cero traslapes en ES/EN.<br>
+                • <b>Escalera radial Fibonacci:</b> 233 · 144 · 89 · 55 · 34 · 21 · 13 px.<br>
+                • <b>10 apps autónomas:</b> Alba, Órbita, Meditar, Respirar, Estela (BLE HID), Flujo (FLIP FluidBox), Ruleta (2–12), Nadir, Aire (Sensor/Open-Meteo/Demo) y Sistema.<br>
+                • <b>Teclas 'A' y 'B':</b> simulan los botones físicos del StopWatch.
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden QR Code containers -->
+    <div id="hiddenQrContainer1"></div>
+    <div id="hiddenQrContainer2"></div>
+    <div id="hiddenQrContainer3"></div>
+
+    <script>
+        const canvas = document.getElementById('amoledCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 466, H = 466, CX = 233, CY = 233;
+
+        // ===================================================================
+        // ESCALERA RADIAL — espejo de include/AmaneSerUI.h
+        // Fibonacci puro. Los anillos exteriores se derivan como "radio de
+        // pantalla menos un peldaño", que es lo que convierte el borde curvo
+        // del cristal en área utilizable.
+        // ===================================================================
+        const R_MICRO = 13, R_TOUCH = 21, R_DETAIL = 34, R_CONTROL = 55;
+        const R_ACTION = 89, R_HERO = 144, R_SCREEN = 233;
+        const R_SAFE = R_SCREEN - R_TOUCH;      // 212, nada se dibuja fuera
+        const R_CROWN = R_SCREEN - R_CONTROL;   // 178, corona de apps
+        const STROKE_FINE = 2, STROKE_REGULAR = 3, STROKE_STRONG = 5, STROKE_HEAVY = 8;
+        // Banda perimetral: progreso en Órbita, volumen en Onda, corona en Nexo.
+        const R_BAND_OUTER = R_SAFE;                // 212
+        const R_BAND_INNER = R_SAFE - R_MICRO;      // 199
+        // La banda se parte por su división áurea (13 -> 8 + 5): fuera la corona
+        // y su marcador, dentro el arco de carga.
+        const R_BAND_GAUGE = R_BAND_OUTER - STROKE_HEAVY;   // 204
+        // Línea media del texto curvo, por dentro de la banda. Del radio seguro
+        // a la corona solo hay 34 px: si el título ocupara 34 no cabría la
+        // banda, y por eso título y pista comparten el rol Label.
+        const R_CHROME = R_BAND_INNER - R_MICRO;    // 186
+
+        // ESCALERA LINEAL VERTICAL — cortes φ del diámetro y ejes derivados.
+        const Y_PHI_MINOR = 178, Y_PHI_MAJOR = 288;
+        const Y_TOP = CY - R_HERO;      //  89
+        const Y_UPPER = CY - R_ACTION;  // 144
+        const Y_LOWER = CY + R_ACTION;  // 322
+        const Y_BOTTOM = CY + R_HERO;   // 377
+
+        // COLUMNAS — una coordenada X nunca sale de una constante Y_*.
+        const COL_LEFT = CX - R_ACTION;    // 144
+        const COL_CENTER = CX;             // 233
+        const COL_RIGHT = CX + R_ACTION;   // 322
+        const EDGE_LEFT = CX - R_HERO;     //  89
+        const EDGE_RIGHT = CX + R_HERO;    // 377
+
+        // ESCALERA ANGULAR — φ aplicada a la circunferencia. Un rótulo curvo
+        // barre un arco, y sin presupuesto ese arco crece con el texto hasta
+        // cortar lo que haya en los laterales. En décimas de grado.
+        const ARC_FULL = 3600, ARC_MAJOR = 2225, ARC_MINOR = 1375;
+        const ARC_TITLE = 850, ARC_MARK = 525, ARC_TICK = 325;
+        const arcRadians = tenths => tenths * Math.PI / 1800;
+
+        // MOVIMIENTO — la salida es más rápida que la entrada.
+        const MOTION_FAST = 89, MOTION_BASE = 144, MOTION_SLOW = 233;
+        const MOTION_EASE = 0.24;
+
+        // GESTOS — umbrales únicos para las 11 apps.
+        const TAP_TOLERANCE = R_TOUCH;      // 21 px de deriva siguen siendo toque
+        // 34, no 55: entre 21 y 55 el gesto no era ni toque ni deslizamiento y
+        // el reloj se lo tragaba sin avisar, que es lo que hacía que subir el
+        // volumen en Onda pareciera no funcionar.
+        const SWIPE_THRESHOLD = R_DETAIL;   // 34 px ya son un deslizamiento
+
+        // ===================================================================
+        // COLOR — roles semánticos, no nombres de pigmento.
+        // Structure 1.6:1 y SurfaceRaised 1.2:1 sobre negro: son anillos,
+        // divisores y superficies, nunca texto.
+        // ===================================================================
+        const ROLE = {
+            Surface:       '#000000',
+            SurfaceRaised: '#121624',
+            Structure:     '#4B0082',
+            OnSurface:     '#FFFFFF',
+            OnSurfaceDim:  '#778899',
+            Accent:        '#73C2FB',
+            Highlight:     '#FFD700',
+            Danger:        '#F20000',
+            Success:       '#1DB954',
+            // Rescoldo: la franja del amanecer del isotipo. 2.99:1 sobre negro,
+            // forma y nunca texto, como Structure.
+            Ember:         '#AD2004'
+        };
+
+        // TIPOGRAFÍA — los mismos términos Fibonacci que la geometría.
+        // Jost*, la revival libre de Futura. Mismos pesos que las cabeceras que
+        // genera tools/make_font.py para el firmware.
+        // Orientación del IMU: espejo de AmaneSerUI::IMU_SCREEN_*. Convierte
+        // los ejes del sensor a "derecha" y "abajo" de pantalla.
+        const IMU_SCREEN_X = 1.0;
+        const IMU_SCREEN_Y = -1.0;
+
+        // --- sub-estados ocultos ---------------------------------------
+        // Respirar cuelga de Aire y Meditar de Órbita. No aparecen en la corona
+        // de Nexo: se llega deslizando hacia abajo.
+        let breathing = false;
+        let breathPhaseIdx = 0;          // 0 inhalar, 1 retener, 2 exhalar
+        let breathPhaseStart = 0;
+        let breathPreset = 0;
+        let breathEnteredAt = 0;    // tarjeta de entrada
+        let breathCycles = 0;       // ciclo en curso de la sesión
+        let breathLevelUntil = 0;
+        const CARD_MS = 1500;
+        const COUNTDOWN_MS = 3000;
+        const UNFOLD_MS = 520;      // despliegue y repliegue del selector
+        let meditateSelectorAt = 0;
+        // Cinco niveles de tolerancia al CO2 (1:4:2) y tres rítmicos (1:1:1).
+        const BREATH_PRESETS = [[1,4,2],[2,8,4],[3,12,6],[4,16,8],[5,20,10],
+                                [1,1,1],[2,2,2],[4,4,4]];
+        // El nombre dice lo que HACE. "CO2 1" era una etiqueta interna.
+        const BREATH_NAMES = ['Calma','Calma','Calma','Calma','Calma',
+                              'Equilibrio','Equilibrio','Equilibrio'];
+        const SESSION_CYCLES = BREATH_PRESETS.length; // 1 ciclo de cada tipo (8 total)
+        let meditate = 'OFF';            // OFF | SELECTOR | SESSION
+        let meditateAnchor = 0;
+        let meditateStart = 0;
+        const MEDITATE_MINUTES = [5, 20, 40];
+        const MEDITATE_NAMES = ['Empezar', 'Establecer', 'Crecer'];
+
+        const TEXT = {
+            // Hero existe por el reloj de Alba: 144 px, término Fibonacci
+            // siguiente y el mismo valor que R_HERO.
+            Hero:    { size: 144, font: 'Jost', weight: 400, track: 3.4 },
+            Display: { size: 89, font: 'Jost', weight: 400, track: 2.1 },
+            Numeric: { size: 55, font: 'Jost', weight: 400, track: 1.6 },
+            Title:   { size: 34, font: 'Jost', weight: 400, track: 1.8 },
+            Label:   { size: 21, font: 'Jost', weight: 500, track: 1.2 },
+            Caption: { size: 13, font: 'Jost', weight: 500, track: 0.8 }
+        };
+
+
+        // State Machine
+        let currentAppIndex = 0;
+        let isSleeping = false;
+        let imu = { accelX: 0.0, accelY: 0.0, accelZ: 0.0 };
+        // UX: Visual Touch Ripples Array
+        let touchRipples = [];
+        
+        // Batería. En el simulador es un valor manipulable para poder recorrer
+        // el arco, el aviso y el ahorro sin depender de una celda real.
+        let batteryLevel = 72;
+        let batteryCharging = false;
+        let batteryLow = false;
+
+        // System Settings State
+        let sysSettings = {
+            wifiEnabled: false,
+            brightnessIdx: 1, // 0: SUAVE (89), 1: NORMAL (144), 2: ALTO (233)
+            autoSleepSec: 15, // 15, 30, 60
+            english: false,   // false: ES, true: EN
+            monochromeMode: false,
+            alarmMelody: 0 // 0: Aves, 1: Despierta, 2: Anima
+        };
+        const tr = (es, en) => sysSettings.english ? en : es;
+        function applySimulatorLang() {
+            const en = sysSettings.english;
+            const btn = document.getElementById('langBtn');
+            if (btn) btn.innerText = en ? '🌐 Language: EN' : '🌐 Idioma: ES';
+            const nodes = document.querySelectorAll('[data-es]');
+            for (const el of nodes) {
+                const val = en ? el.getAttribute('data-en') : el.getAttribute('data-es');
+                if (val === null) continue;
+                if (el.id === 'simInstructions') el.innerHTML = val;
+                else el.innerText = val;
+            }
+        }
+        function toggleLanguage() {
+            sysSettings.english = !sysSettings.english;
+            applySimulatorLang();
+            triggerHaptic('CONFIRMACION');
+        }
+        try {
+            if (typeof window !== 'undefined' && window.location && window.location.search) {
+                if (new URLSearchParams(window.location.search).get('lang') === 'en') {
+                    sysSettings.english = true;
+                }
+            }
+            applySimulatorLang();
+        } catch(e) {}
+        let settingSelectedIndex = 0;
+        let systemView = 'OVERVIEW';
+        let dateTimePage = 'TIME';
+        const initialDate = new Date();
+        let editYear = initialDate.getFullYear();
+        let editMonth = initialDate.getMonth() + 1;
+        let editDay = initialDate.getDate();
+        let editHour = initialDate.getHours();
+        let editMinute = initialDate.getMinutes();
+
+        // --- HELPER: CURVED TEXT ALONG CIRCUMFERENCE (UPRIGHT LEFT-TO-RIGHT) ---
+        function drawCurvedText(text, radius, centerAngle, font, color, position = 'bottom', maxArc = 0) {
+            ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const chars = text.split(''); const n = chars.length;
+            const measure = () => {
+                let ws = [], total = 0;
+                for (let i = 0; i < n; i++) { const w = ctx.measureText(chars[i]).width; ws.push(w); total += w; }
+                return [ws, total];
+            };
+            let [widths, totalWidth] = measure();
+            // Presupuesto angular: un rótulo largo encoge en vez de barrer medio
+            // disco y cortar lo que haya en los laterales.
+            if (maxArc > 0 && totalWidth / radius > maxArc) {
+                const shrink = (maxArc * radius) / totalWidth;
+                const px = parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)[1]);
+                ctx.font = font.replace(/[\d.]+px/, `${(px * shrink).toFixed(2)}px`);
+                [widths, totalWidth] = measure();
+            }
+            const totalArc = totalWidth / radius;
+            
+            let currentAngle = position === 'bottom' ? centerAngle + (totalArc / 2) : centerAngle - (totalArc / 2);
+
+            for (let i = 0; i < n; i++) {
+                const char = chars[i]; const charW = widths[i];
+                const halfCharAngle = (charW / 2) / radius; 
+                const charAngle = position === 'bottom' ? currentAngle - halfCharAngle : currentAngle + halfCharAngle;
+                
+                ctx.save();
+                const x = CX + radius * Math.cos(charAngle); 
+                const y = CY + radius * Math.sin(charAngle);
+                ctx.translate(x, y); 
+                ctx.rotate(position === 'bottom' ? charAngle - Math.PI / 2 : charAngle + Math.PI / 2);
+                ctx.fillText(char, 0, 0);
+                ctx.restore();
+                
+                if (position === 'bottom') currentAngle -= charW / radius;
+                else currentAngle += charW / radius;
+            }
+            ctx.restore();
+        }
+
+        // ===================================================================
+        // PRIMITIVAS DE PANTALLA — espejo de src/AmaneSerUI.cpp
+        // ===================================================================
+        function applyRole(role) {
+            const t = TEXT[role];
+            ctx.font = `${t.weight} ${t.size}px ${t.font}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            return t;
+        }
+
+        // Ancho útil a una altura dada: la cuerda del círculo de contenido. En
+        // una pantalla redonda el ancho disponible no es constante, y esa es la
+        // razón de que un rótulo centrado quepa a media altura y se salga cerca
+        // del borde.
+        function chordWidth(y) {
+            const radius = R_CHROME - TEXT.Label.size;
+            const dy = Math.abs(y - CY);
+            return dy >= radius ? 0 : 2 * Math.sqrt(radius * radius - dy * dy);
+        }
+
+        // Cada escalado fraccionario que se aplica, para poder auditarlos:
+        // escalar un mapa de bits por un factor que no es entero lo dentaría.
+        const SHRUNK = [];
+        // Encoge el rol si el texto no cabe en la cuerda de su altura.
+        function fitToChord(text, y, role, extra, maxWidth = 0) {
+            let available = chordWidth(y);
+            if (maxWidth > 0 && maxWidth < available) available = maxWidth;
+            if (available <= 0) return 1;
+            const width = ctx.measureText(text).width + extra;
+            if (width <= available) return 1;
+            // Bajar de ROL antes que escalar: los cinco roles son tamaños
+            // nativos de la fuente, y un factor fraccionario reescala el mapa
+            // de bits por vecino más próximo y lo deja dentado.
+            const ladder = ['Hero', 'Display', 'Numeric', 'Title', 'Label', 'Caption'];
+            let step = ladder.indexOf(role);
+            while (step >= 0 && step < ladder.length - 1) {
+                step++;
+                applyRole(ladder[step]);
+                if (ctx.measureText(text).width + extra <= available) {
+                    return TEXT[ladder[step]].size / TEXT[role].size;
+                }
+            }
+            const shrink = available / width;
+            SHRUNK.push({ text, y, shrink });
+            const px = parseFloat(/(\d+(?:\.\d+)?)px/.exec(ctx.font)[1]);
+            ctx.font = ctx.font.replace(/[\d.]+px/, `${(px * shrink).toFixed(2)}px`);
+            return shrink;
+        }
+
+        function drawText(text, x, y, role, color, maxWidth = 0) {
+            if (text === null || text === undefined || text === '') return;
+            applyRole(role);
+            fitToChord(String(text), y, role, 0, maxWidth);
+            ctx.fillStyle = color;
+            ctx.fillText(String(text), x, y);
+        }
+
+        function drawTextTracked(text, x, y, role, color) {
+            if (!text) return;
+            const t = applyRole(role);
+            const chars = String(text).split('');
+            let track = t.track * fitToChord(String(text), y, role,
+                                             t.track * Math.max(0, chars.length - 1));
+            ctx.fillStyle = color;
+            const widths = chars.map(ch => ctx.measureText(ch).width);
+            const total = widths.reduce((a, b) => a + b, 0) +
+                          track * Math.max(0, chars.length - 1);
+            let cursor = x - total / 2;
+            ctx.textAlign = 'left';
+            for (let i = 0; i < chars.length; i++) {
+                ctx.fillText(chars[i], cursor, y);
+                cursor += widths[i] + track;
+            }
+            ctx.textAlign = 'center';
+        }
+
+        function drawTextCurved(text, radius, centerAngle, role, color, top, maxArc = 0) {
+            const t = TEXT[role];
+            drawCurvedText(text, radius, centerAngle,
+                           `${t.weight} ${t.size}px ${t.font}`,
+                           color, top ? 'top' : 'bottom', maxArc);
+        }
+
+        // Chrome común de una app: título curvo arriba y pista curva abajo,
+        // siempre en el mismo radio, tamaño y color legible. El índigo dejó de
+        // llevar texto: en negro daba 1.6:1.
+        function drawAppFrame(title, hint, hintColor) {
+            if (title) {
+                drawTextCurved(title, R_CHROME, -Math.PI / 2, 'Label',
+                               ROLE.OnSurfaceDim, true, arcRadians(ARC_MARK));
+            }
+            if (hint) {
+                drawTextCurved(hint, R_CHROME, Math.PI / 2, 'Label',
+                               hintColor || ROLE.OnSurfaceDim, false,
+                               arcRadians(ARC_TITLE));
+            }
+        }
+
+        // Isotipo AmaneSer según la guía del logo: sol semicircular oro sobre
+        // un horizonte celeste de curvatura muy suave, y debajo la palabra en
+        // sans regular. La anchura del horizonte y el diámetro del sol guardan
+        // proporción áurea (178 y 110).
+        // Sol y horizonte son dos peldaños consecutivos de la escalera radial,
+        // que es justo la proporción áurea que pide la guía del logo. Los
+        // extremos que sobresalen del sol miden 55 px: se leen de un vistazo.
+        const BRAND_SUN_RADIUS = R_ACTION;    //  89 -> 178 de diámetro
+        const BRAND_HORIZON_HALF = R_HERO;    // 144 -> 288 de anchura
+        // El centro del círculo del horizonte queda muy por debajo de la
+        // pantalla, y de ahí la curvatura sutil de "órbita".
+        const BRAND_HORIZON_RADIUS = 610;
+
+        // Los dos extremos del horizonte, los que sobresalen del sol, llevan
+        // estado: izquierda Wi-Fi, derecha PC. Un extremo apagado se atenúa y
+        // el horizonte parece terminar antes, sin añadir nada al isotipo.
+        function drawBrandmark(x, horizonY, withWordmark = true,
+                               leftActive = true, rightActive = true) {
+            // El centro del círculo del horizonte queda muy por debajo de la
+            // pantalla, y de ahí la curvatura sutil de "órbita".
+            const HORIZON_RADIUS = BRAND_HORIZON_RADIUS;
+            const curveOffset = dx => HORIZON_RADIUS -
+                Math.sqrt(HORIZON_RADIUS * HORIZON_RADIUS - dx * dx);
+
+            // Semicírculo superior, oro continuo y sin bordes, con la cuerda en
+            // la cima del arco.
+            ctx.fillStyle = ROLE.Highlight;
+            ctx.beginPath();
+            ctx.arc(x, horizonY, BRAND_SUN_RADIUS, Math.PI, Math.PI * 2);
+            ctx.closePath(); ctx.fill();
+
+            // El sol es un semicírculo y el horizonte un arco: dos curvas
+            // distintas no coinciden. Prolongar el oro columna a columna hasta
+            // la curva hace que el borde inferior del sol SEA el horizonte. Sin
+            // esto, de dx=60 hacia afuera el arco caía por debajo de la cuerda y
+            // dejaba a la vista una cuña negra y el corte recto del semicírculo.
+            for (let dx = -BRAND_SUN_RADIUS; dx <= BRAND_SUN_RADIUS; dx++) {
+                const depth = Math.ceil(curveOffset(dx));
+                if (depth > 0) ctx.fillRect(x + dx, horizonY, 1, depth);
+            }
+
+            // La franja del amanecer: tiras finas que siguen la curva, se
+            // apagan y se estrechan hacia abajo. Con tres tiras gruesas se veían
+            // los escalones y los extremos se cortaban en seco; siete tiras
+            // estrechas que van encogiendo dan un degradado continuo y una forma
+            // de lente que se desvanece por los lados. Nunca pasa de la anchura
+            // del sol, para no restar lectura a los extremos del horizonte.
+            const BAND_STRIPS = 7;
+            const BAND_STEP = Math.round(R_TOUCH / BAND_STRIPS);
+            ctx.lineCap = 'round';
+            for (let strip = 0; strip < BAND_STRIPS; strip++) {
+                const fade = 1 - strip / BAND_STRIPS;
+                ctx.strokeStyle = dim(ROLE.Ember, fade * fade);
+                ctx.lineWidth = BAND_STEP + 1;
+                const half = BRAND_SUN_RADIUS *
+                             (1 - 0.60 * strip / (BAND_STRIPS - 1));
+                const top = strip * BAND_STEP + BAND_STEP * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x - half, horizonY + curveOffset(-half) + top);
+                for (let i = 1; i <= 24; i++) {
+                    const dx = -half + (2 * half * i) / 24;
+                    ctx.lineTo(x + dx, horizonY + curveOffset(dx) + top);
+                }
+                ctx.stroke();
+            }
+
+            // Horizonte: arco fino que corta la base del sol y se afila en los
+            // extremos. Los tramos que sobresalen del sol llevan el estado.
+            ctx.lineCap = 'round';
+            const SEGMENTS = 24;
+            let px = x - BRAND_HORIZON_HALF;
+            let py = horizonY + curveOffset(-BRAND_HORIZON_HALF);
+            let pdx = -BRAND_HORIZON_HALF;
+            for (let i = 1; i <= SEGMENTS; i++) {
+                const dx = -BRAND_HORIZON_HALF + (2 * BRAND_HORIZON_HALF * i) / SEGMENTS;
+                const nx = x + dx, ny = horizonY + curveOffset(dx);
+                const taper = 1 - Math.abs(dx) / BRAND_HORIZON_HALF;
+                // El tramo central es la marca y siempre está encendido.
+                const middle = (dx + pdx) / 2;
+                let on = true;
+                if (middle < -BRAND_SUN_RADIUS) on = leftActive;
+                else if (middle > BRAND_SUN_RADIUS) on = rightActive;
+                ctx.strokeStyle = ROLE.Accent;
+                ctx.globalAlpha = on ? 1 : 0.18;
+                ctx.lineWidth = 1 + taper * (STROKE_STRONG - 1);
+                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+                px = nx; py = ny; pdx = dx;
+            }
+            ctx.globalAlpha = 1;
+
+            if (!withWordmark) return;
+            // Tipografía del logo: sans regular con mayúsculas iniciales,
+            // centrada y con un peldaño de aire bajo el arco.
+            ctx.font = `400 ${TEXT.Title.size}px Jost`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = ROLE.OnSurface;
+            ctx.fillText('AmaneSer', x, horizonY + R_CONTROL + R_MICRO);
+        }
+
+        // ===================================================================
+        // FIRMA GRÁFICA
+        // Cada app lleva un motivo de fondo que alude a su nombre. Va en
+        // Structure (1.6:1 sobre negro): como forma funciona, y al no poder
+        // llevar texto nunca compite con el dato.
+        // ===================================================================
+        function drawSignature(motif) {
+            if (!motif) return;
+            const S = ROLE.Structure;
+            const stroke = (x1, y1, x2, y2, w, tone) => {
+                ctx.strokeStyle = tone; ctx.lineWidth = w; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            };
+            if (motif === 'Wake') {
+                // Un rastro que cruza la pantalla y se afila.
+                for (let i = 0; i < 3; i++) {
+                    const off = (i - 1) * R_DETAIL;
+                    stroke(CX - R_HERO, CY + off - R_MICRO / 2, CX + R_HERO, CY + off,
+                           STROKE_STRONG - i, dim(S, (210 - i * 55) / 255));
+                }
+            } else if (motif === 'Ripple') {
+                // Ondas que se alejan del botón, no círculos alrededor: dentro
+                // de R_ACTION vive el control y ahí eran ruido.
+                for (let i = 0; i < 2; i++) {
+                    ringCircle(R_ACTION + R_DETAIL + i * R_DETAIL, STROKE_FINE,
+                               dim(S, (200 - i * 70) / 255));
+                }
+            } else if (motif === 'Streak') {
+                // Estrella fugaz: cola larga que nace fina abajo a la
+                // izquierda, cruza la pantalla y se ensancha hacia la cabeza.
+                const SEG = 8;
+                const tx = CX - R_CROWN * 0.72, ty = CY + R_CROWN * 0.72;
+                const hx = CX + R_CROWN * 0.72, hy = CY - R_CROWN * 0.72;
+                for (let i = 0; i < SEG; i++) {
+                    const t0 = i / SEG, t1 = (i + 1) / SEG;
+                    stroke(tx + (hx - tx) * t0, ty + (hy - ty) * t0,
+                           tx + (hx - tx) * t1, ty + (hy - ty) * t1,
+                           1 + t1 * STROKE_HEAVY, dim(S, (40 + t1 * 200) / 255));
+                }
+            } else if (motif === 'Currents') {
+                // Ondas azules apiladas cuyo trazo se apaga hacia abajo. Unica
+                // firma que no va en Structure: Aire es la app celeste.
+                const WAVES = 9, SEGMENTS = 20;
+                for (let i = 0; i < WAVES; i++) {
+                    const fade = 1 - i / WAVES;
+                    // Techo 70: por encima la onda superior estorba a TEMP y HUM.
+                    const tone = dim(ROLE.Accent, (70 * Math.pow(fade, 1.5)) / 255);
+                    const baseY = CY - R_HERO + (2 * R_HERO * i) / (WAVES - 1);
+                    const amplitude = R_MICRO * (0.45 + 0.55 * fade);
+                    const phase = i * 0.42;
+                    // Hasta la cuerda del círculo, no a un ancho fijo: con ancho
+                    // fijo las nueve acababan en la misma vertical y el conjunto
+                    // se leía como una tarjeta rectangular.
+                    const half = (chordWidth(baseY) / 2) | 0;
+                    let px = CX - half;
+                    let py = baseY + Math.sin(phase) * amplitude;
+                    for (let s = 1; s <= SEGMENTS; s++) {
+                        const nx = CX - half + (2 * half * s) / SEGMENTS;
+                        const ny = baseY +
+                            Math.sin(phase + s * (3 * Math.PI / SEGMENTS)) * amplitude;
+                        stroke(px, py, nx, ny, STROKE_FINE + fade * 2, tone);
+                        px = nx; py = ny;
+                    }
+                }
+            } else if (motif === 'Dawn') {
+                // La línea del amanecer: el mismo horizonte del isotipo, con su
+                // cima en el corte áureo mayor.
+                ctx.strokeStyle = dim(S, 190 / 255); ctx.lineWidth = STROKE_REGULAR;
+                ctx.beginPath();
+                ctx.arc(CX, CY + BRAND_HORIZON_RADIUS,
+                        BRAND_HORIZON_RADIUS - R_CONTROL, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (motif === 'Plumb') {
+                // La vertical de la plomada y su punto más bajo.
+                stroke(CX, CY - R_CROWN, CX, CY + R_CROWN, STROKE_FINE, dim(S, 120 / 255));
+                ctx.fillStyle = dim(S, 190 / 255);
+                ctx.beginPath(); ctx.arc(CX, CY + R_CROWN, STROKE_STRONG, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        // Cuerpo central de "sensor no disponible", idéntico en Nadir y Flujo.
+        function drawSensorError(sensor, detail) {
+            smoothRing(CX, CY, R_CONTROL, STROKE_STRONG, ROLE.Danger, ROLE.Surface);
+            drawText(sensor, CX, CY - R_MICRO / 2, 'Title', ROLE.Danger);
+            drawText(detail, CX, CY + R_DETAIL, 'Label', ROLE.OnSurface);
+        }
+
+        // Superficie elevada Material. Solo en las apps de configuración.
+        function drawCard(y, height, accent) {
+            const cardX = (W - Y_PHI_MAJOR) / 2;
+            ctx.fillStyle = ROLE.SurfaceRaised;
+            ctx.beginPath(); ctx.roundRect(cardX, y, Y_PHI_MAJOR, height, R_TOUCH); ctx.fill();
+            ctx.strokeStyle = accent; ctx.globalAlpha = 0.59; ctx.lineWidth = STROKE_FINE;
+            ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        const ACTION_H = R_DETAIL + R_MICRO;  // 47 px: por encima de 44
+        function drawActionButton(y, label, accent, filled) {
+            const bw = Y_PHI_MINOR, bx = (W - bw) / 2;
+            ctx.beginPath(); ctx.roundRect(bx, y, bw, ACTION_H, ACTION_H / 2);
+            if (filled) {
+                ctx.fillStyle = accent; ctx.fill();
+            } else {
+                ctx.fillStyle = accent; ctx.globalAlpha = 0.2; ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = accent; ctx.lineWidth = STROKE_FINE; ctx.stroke();
+            }
+            drawTextTracked(label, CX, y + ACTION_H / 2, 'Label',
+                            filled ? ROLE.Surface : accent);
+        }
+
+        function drawStepper(x, yUp, yDown, accent) {
+            [[yUp, true], [yDown, false]].forEach(([y, up]) => {
+                smoothRing(x, y, R_TOUCH, STROKE_REGULAR, accent, dim(accent, 0.26));
+                const tip = up ? y - STROKE_HEAVY : y + STROKE_HEAVY;
+                const base = up ? y + 6 : y - 6;
+                ctx.fillStyle = accent; ctx.beginPath();
+                ctx.moveTo(x, tip); ctx.lineTo(x - STROKE_HEAVY, base);
+                ctx.lineTo(x + STROKE_HEAVY, base); ctx.closePath(); ctx.fill();
+            });
+        }
+
+        function drawStatusDot(x, y, on, accent) {
+            ctx.fillStyle = on ? accent : 'rgba(255,255,255,0.23)';
+            ctx.beginPath();
+            ctx.arc(x, y, on ? STROKE_HEAVY : STROKE_STRONG, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Equivalente a AmaneSerUI::dim: multiplica el color, no lo mezcla con
+        // lo que haya debajo. Un alfa sobre otra forma produce tonos que no
+        // están en la paleta.
+        function dim(hex, factor) {
+            const n = parseInt(hex.slice(1), 16);
+            const c = v => Math.round(v * factor);
+            return `rgb(${c((n >> 16) & 255)},${c((n >> 8) & 255)},${c(n & 255)})`;
+        }
+
+        // Mezcla entre dos colores. Espejo de AmaneSerUI::blend: dim() sólo sabe
+        // atenuar uno, y Respirar transiciona celeste -> dorado -> rescoldo.
+        function blend(from, to, t) {
+            t = Math.max(0, Math.min(1, t));
+            const a = parseInt(from.slice(1), 16), b = parseInt(to.slice(1), 16);
+            const mix = s => Math.round(((a >> s) & 255) +
+                                        (((b >> s) & 255) - ((a >> s) & 255)) * t);
+            return `rgb(${mix(16)},${mix(8)},${mix(0)})`;
+        }
+
+        // Anillo con los dos bordes suavizados, para el patrón "disco teñido +
+        // aro". Espejo de AmaneSerUI::drawSmoothRing.
+        function smoothRing(x, y, radius, thickness, ringColor, insideColor) {
+            const inner = radius - Math.floor(thickness / 2);
+            ctx.fillStyle = ringColor;
+            ctx.beginPath(); ctx.arc(x, y, inner + thickness, 0, Math.PI * 2); ctx.fill();
+            if (inner > 0) {
+                ctx.fillStyle = insideColor;
+                ctx.beginPath(); ctx.arc(x, y, inner, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        function ringCircle(radius, width, color) {
+            ctx.strokeStyle = color; ctx.lineWidth = width;
+            ctx.beginPath(); ctx.arc(CX, CY, radius, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        function hitCircle(tx, ty, cx, cy, radius) {
+            // El área de impacto puede ser mayor que el círculo dibujado, y
+            // para objetivos pequeños debe serlo: el mínimo es 44 px.
+            const reach = Math.max(radius, 22);
+            return Math.hypot(tx - cx, ty - cy) <= reach;
+        }
+
+        // Interpolación compartida hacia un objetivo.
+        function approach(current, target, factor = MOTION_EASE) {
+            const delta = target - current;
+            if (Math.abs(delta) < 0.001) return target;
+            return current + delta * factor;
+        }
+
+        // --- Web Audio API (Fibonacci Synthesizer) ---
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, type, duration, startTime, vol = 0.1, attack = 0.1, release = 0.3) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+            
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(vol, startTime + Math.min(attack, duration/2));
+            gain.gain.setValueAtTime(vol, startTime + duration - Math.min(release, duration/2));
+            gain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function playMelody(type) {
+            initAudio();
+            let now = audioCtx.currentTime;
+            
+            if (type === 'AVES' || type === 0) {
+                // Cantos suaves, lentos y distantes (Onda senoidal pura)
+                const fib = [144, 233, 377, 610];
+                const baseFreq = 600;
+                for (let i = 0; i < 6; i++) {
+                    const dur = fib[Math.floor(Math.random() * fib.length)] / 1000;
+                    const freq = baseFreq + (fib[Math.floor(Math.random() * fib.length)]); // Entre 600Hz y 1200Hz
+                    playTone(freq, 'sine', dur + 0.4, now, 0.05, 0.2, 0.4); // Ataque y liberación muy suaves
+                    now += dur + 0.5; // Mucho espacio/silencio entre "cantos" para que el cerebro respire
+                }
+            } else if (type === 'DESPIERTA' || type === 1) {
+                // Acorde de meditación superpuesto (Cuencos tibetanos)
+                const ratios = [1, 5/4, 3/2, 2/1]; // Acorde mayor armónico
+                const baseFreq = 432; // Frecuencia de sanación
+                let dur = 1.5; 
+                for (let i = 0; i < ratios.length; i++) {
+                    // Las notas se superponen (now avanza menos que dur) formando un acorde ambiental
+                    playTone(baseFreq * ratios[i], 'sine', dur * 1.5, now, 0.04, 0.5, 1.0);
+                    now += dur * 0.5; 
+                }
+                // Resplandor final muy agudo pero suavísimo
+                playTone(baseFreq * 2.5, 'sine', 3.0, now, 0.02, 1.0, 1.5);
+            } else if (type === 'ANIMA' || type === 2) {
+                // Campanas rítmicas lentas (Onda triangular sin percusión agresiva)
+                const fibDur = [377, 610, 987]; 
+                const baseFreq = 340;
+                for (let i = 0; i < 6; i++) {
+                    const dur = fibDur[i % 3] / 1000;
+                    // Campana base
+                    playTone(baseFreq, 'triangle', dur * 1.2, now, 0.06, 0.1, dur * 0.8);
+                    // Campana sincopada armónica (Quinta justa)
+                    playTone(baseFreq * (3/2), 'triangle', dur * 0.8, now + (dur / 2), 0.04, 0.1, dur * 0.5);
+                    now += dur * 1.1; // Ritmo relajado como un latido lento
+                }
+            }
+        }
+
+        // --- Hardware Simulation ---
+        function triggerHaptic(patternName) {
+            const dot = document.getElementById('hapticDot');
+            const txt = document.getElementById('hapticText');
+            dot.classList.add('active'); txt.innerText = 'Háptico: ' + patternName;
+
+            if (navigator.vibrate) {
+                if (patternName === 'TICK_SUAVE') navigator.vibrate(15);
+                else if (patternName === 'CONFIRMACION') navigator.vibrate(40);
+                else if (patternName === 'DOBLE_PULSO') navigator.vibrate([30, 50, 30]);
+                else if (patternName === 'CRESCENDO') navigator.vibrate([20, 30, 40, 50, 60, 80]);
+            }
+
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = 'sine'; let freq = 220;
+                if (patternName === 'CONFIRMACION') freq = 340;
+                else if (patternName === 'DOBLE_PULSO') freq = 420;
+                else if (patternName === 'CRESCENDO') freq = 500;
+                
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.09);
+            } catch(e){}
+
+            setTimeout(() => { dot.classList.remove('active'); txt.innerText = tr('Motor Háptico: Reposo', 'Haptic Motor: Idle'); }, 300);
+        }
+
+        // 0. Nexo — 10 puestos explicitos (36 grados por app), identicos a src/main.cpp
+        const NEXO_APPS = [
+            { icon: 1,  index: 1,  name: 'ALBA' },
+            { icon: 2,  index: 2,  name: 'ORBITA' },
+            { icon: 11, index: 3,  name: 'MEDITAR' },
+            { icon: 12, index: 4,  name: 'RESPIRAR' },
+            { icon: 4,  index: 5,  name: 'ESTELA' },
+            { icon: 9,  index: 6,  name: 'FLUJO' },
+            { icon: 13, index: 7,  name: 'RULETA' },
+            { icon: 3,  index: 8,  name: 'NADIR' },
+            { icon: 8,  index: 9,  name: 'AIRE' },
+            { icon: 10, index: 10, name: 'SISTEMA' }
+        ];
+        let nexoSelected = 0;          // índice dentro de NEXO_APPS
+        let nexoMarkerAngle = -Math.PI / 2;
+
+        let transition = 'NONE';       // NONE | OUT | IN
+        let transitionStartedAt = 0;
+        let pendingAppIndex = null;
+        let nexoVisualRotation = 1;
+        let isSwiping = false, touchStartX = 0, touchStartY = 0;
+
+        // 1. Alba (Reloj & Alarma Tactil + Halcon cada hora en punto)
+        let isAlarmRinging = false, snoozeActive = false, alarmEnabled = true, alarmHour = 7, alarmMinute = 30;
+        let albaMode = 'DIGITAL';
+        let albaLastHour = new Date().getMinutes() === 0 ? -1 : new Date().getHours();
+        let albaBirdStartAt = 0;
+        let albaBirdChimeDone = false;
+        const ALBA_BIRD_DURATION_MS = 3600;
+
+        function triggerAlbaBird() {
+            if (currentAppIndex !== 1) switchApp(1);
+            albaMode = 'DIGITAL';
+            albaBirdStartAt = Date.now();
+            albaBirdChimeDone = false;
+        }
+        // 2. Órbita
+        let orbitaRunning = false;
+        let pomodoroState = 'WORK';
+        let pomodoroCount = 0;
+        let orbitaTotal = 25 * 60;
+        let orbitaRemaining = 25 * 60;
+        // 5. Estela v2 (M5WatchClicker: BLE HID + Talk Timer)
+        const TALK_PRESET_MINUTES = [10, 15, 20, 30, 45, 60];
+        let estelaConnected = true, estelaBlackScreen = false, estelaShowHelp = false;
+        let estelaLeftPressed = false, estelaRightPressed = false;
+        let estelaPresetIdx = 2, estelaTimerRunning = false, estelaRemaining = 20 * 60;
+        // 6. Flujo v2 (STOPWATCH-FluidBox + Acuarela)
+        let flujoMode = 'FLUIDBOX'; // FLUIDBOX | WATERCOLOR
+        let flujoX = CX, flujoY = CY, flujoColorIdx = 0, flujoFirstFrame = true;
+        let flujoModeLabelUntil = 0, flujoColorLabelUntil = 0;
+        let flujoParticles = [];
+        {
+            const wall = R_HERO - 6;
+            const spacing = 11.5;
+            for (let y = wall; y >= -10 && flujoParticles.length < 220; y -= spacing) {
+                const maxX = Math.sqrt(Math.max(0, wall * wall - y * y));
+                for (let x = -maxX + 6; x <= maxX - 6 && flujoParticles.length < 220; x += spacing) {
+                    flujoParticles.push({ x: x + ((flujoParticles.length & 1) ? 2 : -2), y, vx: 0, vy: 0 });
+                }
+            }
+        }
+        let flujoCanvasOffscreen = document.createElement('canvas');
+        flujoCanvasOffscreen.width = W; flujoCanvasOffscreen.height = H;
+        let flujoCtxOff = flujoCanvasOffscreen.getContext('2d');
+        // 7. Ruleta de Decisiones (2..12 divisiones)
+        let ruletaDivisions = 6;
+        let ruletaAngle = 0;
+        let ruletaOmega = 0;
+        let ruletaSpinning = false;
+        let ruletaHasResult = false;
+        let ruletaWinner = 0;
+        let ruletaLastSector = 0;
+        // 8. Nadir
+        let nadirX = CX, nadirY = CY, nadirWasLevel = false;
+        // 9. Aire (Cascada SENSOR -> WEB Open-Meteo -> DEMO)
+        let envTemp = 24.5, envHum = 45.2, envIaq = 85;
+        let aireSource = 'SENSOR'; // SENSOR | WEB | DEMO
+        // 11. Prisma
+        let qrIndex = 0, qrCanvases = [null, null];
+        const qrData = [
+            "BEGIN:VCARD\nVERSION:3.0\nN:Chavez Perez;Jose;;;\nFN:Jose Chavez Perez\nORG:Raiz Circular Consultores\nTITLE:Socio Co-Fundador\nTEL:+56995727114\nEMAIL:jose@raizcircularconsultores.com\nURL:https://raizcircularconsultores.com\nADR:;;Eulogia Sanchez 065;Providencia;Region Metropolitana;;\nEND:VCARD",
+            "https://raizcircularconsultores.com"
+        ];
+
+        // --- QR GENERATION FOR PRISMA ---
+        function preparePrismaQrs() {
+            for (let i = 0; i < 2; i++) {
+                const container = document.getElementById(`hiddenQrContainer${i+1}`);
+                container.innerHTML = '';
+                try {
+                    new QRCode(container, { text: qrData[i], width: 250, height: 250, colorDark: ROLE.Surface, colorLight: ROLE.OnSurface, correctLevel: QRCode.CorrectLevel.M });
+                    setTimeout(() => { qrCanvases[i] = container.querySelector('canvas') || container.querySelector('img'); }, 150);
+                } catch(e) {}
+            }
+        }
+        preparePrismaQrs();
+
+        function switchApp(newIndex) {
+            if (isSleeping) { isSleeping = false; triggerHaptic('TICK_SUAVE'); return; }
+            if (newIndex === currentAppIndex) return;
+
+            // Dos fases: la pantalla actual se apaga y la nueva entra. La
+            // salida es más rápida que la entrada.
+            pendingAppIndex = newIndex;
+            transition = 'OUT';
+            transitionStartedAt = Date.now();
+            triggerHaptic('CONFIRMACION');
+        }
+
+        function commitApp(newIndex) {
+            if (currentAppIndex === 1) isAlarmRinging = false;
+
+            currentAppIndex = newIndex;
+            if (newIndex !== 0) {
+                const found = NEXO_APPS.findIndex(a => a.index === newIndex);
+                if (found >= 0) nexoSelected = found;
+            }
+            if (newIndex === 3) {
+                meditate = 'SELECTOR';
+                meditateSelectorAt = Date.now();
+            }
+            if (newIndex === 4) {
+                breathing = true;
+                breathEnteredAt = Date.now();
+                breathPhaseStart = Date.now();
+                breathPhaseIdx = 0;
+            }
+            if (newIndex === 6) flujoFirstFrame = true;
+            if (newIndex === 10) systemView = 'OVERVIEW';
+            updateButtonsUI();
+        }
+
+        // Devuelve el factor de brillo del fotograma. En el reloj esto es
+        // M5.Display.setBrightness(); aquí, la opacidad del lienzo.
+        function updateTransition() {
+            if (transition === 'NONE') return 1;
+            const elapsed = Date.now() - transitionStartedAt;
+            if (transition === 'OUT') {
+                if (elapsed >= MOTION_BASE) {
+                    commitApp(pendingAppIndex);
+                    pendingAppIndex = null;
+                    transition = 'IN';
+                    transitionStartedAt = Date.now();
+                    return 0.34;
+                }
+                // La pantalla nunca se apaga del todo: baja a un tercio.
+                return 1 - (elapsed / MOTION_BASE) * 0.66;
+            }
+            if (elapsed >= MOTION_SLOW) { transition = 'NONE'; return 1; }
+            return 0.34 + (elapsed / MOTION_SLOW) * 0.66;
+        }
+
+        function updateButtonsUI() {
+            document.querySelectorAll('.app-shortcut-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === currentAppIndex);
+            });
+        }
+
+        // --- HARDWARE BUTTONS LOGIC ---
+        let startTimeA = 0, startTimeB = 0, animA = null, animB = null;
+        const btnAEl = document.getElementById('btnA'), btnBEl = document.getElementById('btnB');
+        const progA = document.getElementById('progA'), progB = document.getElementById('progB');
+
+        function startHoldA() {
+            if(startTimeA) return; startTimeA = Date.now(); btnAEl.classList.add('pressed');
+            animA = setInterval(() => {
+                let pct = Math.min(100, ((Date.now() - startTimeA) / 1500) * 100);
+                progA.style.width = pct + '%'; if (pct >= 100) endHoldA(true);
+            }, 50);
+        }
+        function endHoldA(isHold = false) {
+            if (!startTimeA) return;
+            if (animA) { clearInterval(animA); animA = null; }
+            progA.style.width = '0%'; btnAEl.classList.remove('pressed');
+            let elapsed = Date.now() - startTimeA; startTimeA = 0;
+            if (isHold || elapsed >= 1500) { isSleeping = !isSleeping; triggerHaptic('DOBLE_PULSO'); } 
+            else if (elapsed > 30) { if (isSleeping) { isSleeping = false; triggerHaptic('TICK_SUAVE'); } else switchApp(0); }
+        }
+
+        function startHoldB() {
+            if(startTimeB) return; startTimeB = Date.now(); btnBEl.classList.add('pressed');
+            animB = setInterval(() => {
+                let pct = Math.min(100, ((Date.now() - startTimeB) / 1500) * 100);
+                progB.style.width = pct + '%'; if (pct >= 100) endHoldB(true);
+            }, 50);
+        }
+        function endHoldB(isHold = false) {
+            if (!startTimeB) return;
+            if (animB) { clearInterval(animB); animB = null; }
+            progB.style.width = '0%'; btnBEl.classList.remove('pressed');
+            let elapsed = Date.now() - startTimeB; startTimeB = 0;
+            if (isHold || elapsed > 30) {
+                if (currentAppIndex === 1) {
+                    if (isAlarmRinging || snoozeActive) {
+                        isAlarmRinging = false;
+                        snoozeActive = false;
+                        triggerHaptic('CONFIRMACION');
+                    } else {
+                        alarmEnabled = !alarmEnabled;
+                        if (!alarmEnabled) { isAlarmRinging = false; snoozeActive = false; }
+                        triggerHaptic(alarmEnabled ? 'CONFIRMACION' : 'DOBLE_PULSO');
+                    }
+                } else if (currentAppIndex === 2) {
+                    orbitaRemaining = orbitaTotal; orbitaRunning = false; triggerHaptic('DOBLE_PULSO');
+                } else if (currentAppIndex === 3) {
+                    if (meditate === 'SELECTOR') {
+                        meditate = 'SESSION'; meditateStart = Date.now(); triggerHaptic('CONFIRMACION');
+                    } else {
+                        meditate = 'SELECTOR'; meditateSelectorAt = Date.now(); triggerHaptic('TICK_SUAVE');
+                    }
+                } else if (currentAppIndex === 4) {
+                    breathPreset = (breathPreset + 1) % BREATH_PRESETS.length;
+                    breathLevelUntil = Date.now() + 1800;
+                    triggerHaptic('TICK_SUAVE');
+                } else if (currentAppIndex === 5) {
+                    if (!estelaTimerRunning && estelaRemaining === TALK_PRESET_MINUTES[estelaPresetIdx] * 60) {
+                        estelaTimerRunning = true;
+                    }
+                    triggerHaptic('CONFIRMACION');
+                } else if (currentAppIndex === 6) {
+                    flujoMode = flujoMode === 'FLUIDBOX' ? 'WATERCOLOR' : 'FLUIDBOX';
+                    flujoFirstFrame = true;
+                    flujoModeLabelUntil = Date.now() + 1300;
+                    triggerHaptic('CONFIRMACION');
+                } else if (currentAppIndex === 7) {
+                    ruletaOmega = (12 + Math.random() * 10) * (Math.random() < 0.5 ? 1 : -1);
+                    ruletaSpinning = true;
+                    ruletaHasResult = false;
+                    triggerHaptic('CONFIRMACION');
+                } else if (currentAppIndex === 8) {
+                    imu.accelX = 0; imu.accelY = 0; triggerHaptic('CONFIRMACION');
+                } else if (currentAppIndex === 9) {
+                    const order = ['SENSOR', 'WEB', 'DEMO'];
+                    aireSource = order[(order.indexOf(aireSource) + 1) % order.length];
+                    envTemp = (20 + Math.random() * 7).toFixed(1);
+                    envHum = (38 + Math.random() * 25).toFixed(1);
+                    envIaq = Math.floor(35 + Math.random() * 90);
+                    triggerHaptic('TICK_SUAVE');
+                } else if (currentAppIndex === 10) {
+                    handleAppTouch(CX, CY, 'pressed');
+                }
+            }
+        }
+
+        btnAEl.addEventListener('mousedown', startHoldA); btnAEl.addEventListener('mouseup', () => endHoldA(false)); btnAEl.addEventListener('mouseleave', () => endHoldA(false));
+        btnBEl.addEventListener('mousedown', startHoldB); btnBEl.addEventListener('mouseup', () => endHoldB(false)); btnBEl.addEventListener('mouseleave', () => endHoldB(false));
+        btnAEl.addEventListener('touchstart', (e) => { e.preventDefault(); startHoldA(); }); btnAEl.addEventListener('touchend', (e) => { e.preventDefault(); endHoldA(false); });
+        btnBEl.addEventListener('touchstart', (e) => { e.preventDefault(); startHoldB(); }); btnBEl.addEventListener('touchend', (e) => { e.preventDefault(); endHoldB(false); });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'a' && !startTimeA) startHoldA();
+            if (e.key.toLowerCase() === 'b' && !startTimeB) startHoldB();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key.toLowerCase() === 'a') endHoldA(false);
+            if (e.key.toLowerCase() === 'b') endHoldB(false);
+        });
+
+        function triggerBtnA_Click() { if (isPrismaActive) return; switchApp(0); }
+        function triggerBtnB_Hold() { isPrismaActive = !isPrismaActive; triggerHaptic('CONFIRMACION'); }
+
+        function requestDeviceOrientation() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(permissionState => {
+                    if (permissionState === 'granted') { window.addEventListener('deviceorientation', handleOrientation); document.getElementById('gyroBtn').innerText = "✅ Giroscopio Activo"; }
+                }).catch(console.error);
+            } else {
+                window.addEventListener('deviceorientation', handleOrientation); document.getElementById('gyroBtn').innerText = "✅ Giroscopio Activo";
+            }
+        }
+        function handleOrientation(event) {
+            let x = event.gamma || 0; let y = event.beta || 0;
+            imu.accelX = Math.max(-1, Math.min(1, x / 45));
+            imu.accelY = Math.max(-1, Math.min(1, y / 45));
+            document.getElementById('sliderX').value = imu.accelX;
+            document.getElementById('sliderY').value = imu.accelY;
+            document.getElementById('valX').innerText = imu.accelX.toFixed(2);
+            document.getElementById('valY').innerText = imu.accelY.toFixed(2);
+        }
+
+        function updateImu() {
+            imu.accelX = parseFloat(document.getElementById('sliderX').value);
+            imu.accelY = parseFloat(document.getElementById('sliderY').value);
+            imu.accelZ = parseFloat(document.getElementById('sliderZ').value);
+            document.getElementById('valX').innerText = imu.accelX.toFixed(2);
+            document.getElementById('valY').innerText = imu.accelY.toFixed(2);
+            document.getElementById('valZ').innerText = imu.accelZ.toFixed(2);
+        }
+
+        function addTouchRipple(x, y) {
+            touchRipples.push({ x: x, y: y, radius: 5, alpha: 0.8 });
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left) * (W / rect.width);
+            const mouseY = (e.clientY - rect.top) * (H / rect.height);
+            touchStartX = mouseX; touchStartY = mouseY; isSwiping = true;
+            addTouchRipple(mouseX, mouseY);
+            handleAppTouch(mouseX, mouseY, 'pressed');
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (currentAppIndex === 6 || currentAppIndex === 8) {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = (e.clientX - rect.left) * (W / rect.width);
+                const mouseY = (e.clientY - rect.top) * (H / rect.height);
+                if (isSwiping) {
+                    imu.accelX = -((mouseX - CX) / 200); imu.accelY = (mouseY - CY) / 200;
+                    document.getElementById('sliderX').value = imu.accelX; document.getElementById('sliderY').value = imu.accelY;
+                    updateImu();
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (!isSwiping) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left) * (W / rect.width); const mouseY = (e.clientY - rect.top) * (H / rect.height);
+            const diffX = mouseX - touchStartX; const diffY = mouseY - touchStartY;
+
+            if (currentAppIndex === 0) {
+                const n = NEXO_APPS.length;
+                if (diffX <= -SWIPE_THRESHOLD) {
+                    nexoSelected = (nexoSelected + 1) % n;
+                    triggerHaptic('TICK_SUAVE');
+                } else if (diffX >= SWIPE_THRESHOLD) {
+                    nexoSelected = (nexoSelected - 1 + n) % n;
+                    triggerHaptic('TICK_SUAVE');
+                } else if (Math.abs(diffX) <= TAP_TOLERANCE &&
+                           Math.abs(diffY) <= TAP_TOLERANCE) {
+                    const step = (Math.PI * 2) / n;
+                    for (let i = 0; i < n; i++) {
+                        const a = step * i - Math.PI / 2;
+                        if (hitCircle(mouseX, mouseY, CX + Math.cos(a) * R_CROWN,
+                                      CY + Math.sin(a) * R_CROWN, R_DETAIL)) {
+                            nexoSelected = i;
+                            break;
+                        }
+                    }
+                    switchApp(NEXO_APPS[nexoSelected].index);
+                }
+            } else if (currentAppIndex === 5) {
+                const spanX = Math.abs(diffX), spanY = Math.abs(diffY);
+                if (spanY > spanX && diffY >= SWIPE_THRESHOLD) {
+                    estelaBlackScreen = !estelaBlackScreen; triggerHaptic('DOBLE_PULSO');
+                } else if (diffX >= SWIPE_THRESHOLD) {
+                    if (!estelaTimerRunning && estelaRemaining === TALK_PRESET_MINUTES[estelaPresetIdx] * 60) {
+                        estelaTimerRunning = true;
+                    }
+                    triggerHaptic('CONFIRMACION');
+                } else if (diffX <= -SWIPE_THRESHOLD) {
+                    triggerHaptic('TICK_SUAVE');
+                }
+                handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
+            } else if (currentAppIndex === 7) {
+                const speed = Math.hypot(diffX, diffY);
+                if (speed >= SWIPE_THRESHOLD) {
+                    const cross = (touchStartX - CX) * diffY - (touchStartY - CY) * diffX;
+                    ruletaOmega = Math.max(-24, Math.min(24, (cross >= 0 ? 1 : -1) * Math.max(8, speed * 0.12)));
+                    ruletaSpinning = true;
+                    ruletaHasResult = false;
+                    triggerHaptic('CONFIRMACION');
+                } else {
+                    handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
+                }
+            } else {
+                handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
+            }
+            isSwiping = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (isSwiping) {
+                isSwiping = false;
+                if (currentAppIndex === 5) {
+                    estelaLeftPressed = false;
+                    estelaRightPressed = false;
+                }
+            }
+        });
+
+        function handleAppTouch(x, y, eventType, diffX = 0, diffY = 0) {
+            if (currentAppIndex === 1) { 
+                if (eventType === 'pressed') {
+                    if (isAlarmRinging) {
+                        isAlarmRinging = false;
+                        snoozeActive = false;
+                        triggerHaptic('CONFIRMACION');
+                        return;
+                    }
+                    if (hitCircle(x, y, CX, CY, R_CONTROL)) {
+                        albaMode = albaMode === 'DIGITAL' ? 'SUNDIAL' : 'DIGITAL';
+                        triggerHaptic('DOBLE_PULSO');
+                    } else if (albaMode === 'DIGITAL') {
+                        // El chip MÁS CERCANO dentro de la fila, no el primero que coincida:
+                        // con círculos de 34 separados 89 quedaban 21 px muertos por lado.
+                        if (Math.abs(y - ALBA_CONTROL_Y) <= R_CONTROL) {
+                            const cols = [COL_LEFT, CX, COL_RIGHT];
+                            let nearest = 0;
+                            for (let i = 1; i < 3; i++) {
+                                if (Math.abs(x - cols[i]) < Math.abs(x - cols[nearest])) nearest = i;
+                            }
+                            if (nearest === 0) alarmHour = (alarmHour + 1) % 24;
+                            else if (nearest === 2) alarmMinute = (alarmMinute + 5) % 60;
+                            else {
+                                alarmEnabled = !alarmEnabled;
+                                if (!alarmEnabled) { isAlarmRinging = false; snoozeActive = false; }
+                            }
+                            triggerHaptic('TICK_SUAVE');
+                        }
+                    }
+                }
+            } else if (currentAppIndex === 2) {
+                if (eventType === 'pressed') { orbitaRunning = !orbitaRunning; triggerHaptic('TICK_SUAVE'); }
+            } else if (currentAppIndex === 3) { // Meditar
+                if (eventType === 'pressed') {
+                    if (meditate === 'SELECTOR') {
+                        const labelY = [R_ACTION + R_TOUCH, Y_PHI_MINOR, Y_PHI_MAJOR];
+                        let nearest = 0;
+                        for (let i = 1; i < 3; i++) {
+                            if (Math.abs(y - labelY[i]) < Math.abs(y - labelY[nearest])) nearest = i;
+                        }
+                        meditateAnchor = nearest;
+                        triggerHaptic('TICK_SUAVE');
+                    } else {
+                        meditate = 'SELECTOR';
+                        meditateSelectorAt = Date.now();
+                        triggerHaptic('TICK_SUAVE');
+                    }
+                }
+            } else if (currentAppIndex === 4) { // Respirar
+                if (eventType === 'released') {
+                    if (diffX >= SWIPE_THRESHOLD) {
+                        breathPreset = (breathPreset + 1) % BREATH_PRESETS.length;
+                        breathLevelUntil = Date.now() + 1800;
+                        triggerHaptic('TICK_SUAVE');
+                    } else if (diffX <= -SWIPE_THRESHOLD) {
+                        breathPreset = (breathPreset - 1 + BREATH_PRESETS.length) % BREATH_PRESETS.length;
+                        breathLevelUntil = Date.now() + 1800;
+                        triggerHaptic('TICK_SUAVE');
+                    }
+                }
+            } else if (currentAppIndex === 5) { // Estela v2 (BLE HID + Talk Timer)
+                 if (eventType === 'pressed') {
+                     if (estelaShowHelp) {
+                         estelaShowHelp = false;
+                         triggerHaptic('TICK_SUAVE');
+                         return;
+                     }
+                     if (estelaBlackScreen) {
+                         estelaBlackScreen = false;
+                         triggerHaptic('TICK_SUAVE');
+                         return;
+                     }
+                     if (y <= Y_UPPER - R_MICRO) {
+                         estelaShowHelp = true;
+                         triggerHaptic('TICK_SUAVE');
+                     } else if (!estelaTimerRunning && y >= Y_PHI_MAJOR) {
+                         const delta = x < CX ? -1 : 1;
+                         estelaPresetIdx = (estelaPresetIdx + delta + TALK_PRESET_MINUTES.length) % TALK_PRESET_MINUTES.length;
+                         estelaRemaining = TALK_PRESET_MINUTES[estelaPresetIdx] * 60;
+                         triggerHaptic('TICK_SUAVE');
+                     } else if (hitCircle(x, y, CX, CY, R_CONTROL)) {
+                         estelaTimerRunning = !estelaTimerRunning;
+                         triggerHaptic(estelaTimerRunning ? 'CONFIRMACION' : 'TICK_SUAVE');
+                     } else if (x < CX) {
+                         estelaLeftPressed = true; triggerHaptic('TICK_SUAVE');
+                     } else {
+                         estelaRightPressed = true;
+                         if (!estelaTimerRunning && estelaRemaining === TALK_PRESET_MINUTES[estelaPresetIdx] * 60) {
+                             estelaTimerRunning = true;
+                         }
+                         triggerHaptic('CONFIRMACION');
+                     }
+                 } else if (eventType === 'released') {
+                     estelaLeftPressed = false;
+                     estelaRightPressed = false;
+                 }
+            } else if (currentAppIndex === 6) { // Flujo v2 (FluidBox + Acuarela)
+                if (eventType === 'pressed') {
+                    let chosen = -1;
+                    for (let i = 0; i < 3; i++) {
+                        if (hitCircle(x, y, flujoSwatchX(i), FLUJO_SWATCH_Y, R_TOUCH)) { chosen = i; break; }
+                    }
+                    if (chosen >= 0) {
+                        flujoColorIdx = chosen;
+                        flujoColorLabelUntil = Date.now() + 1200;
+                        triggerHaptic('TICK_SUAVE');
+                    } else if (flujoMode === 'FLUIDBOX') {
+                        const lx = x - CX, ly = y - CY;
+                        for (const p of flujoParticles) {
+                            const dx = p.x - lx, dy = p.y - ly;
+                            const d = Math.hypot(dx, dy);
+                            if (d > 1 && d < R_CONTROL) {
+                                const f = (1 - d / R_CONTROL) * 6;
+                                p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+                            }
+                        }
+                        triggerHaptic('TICK_SUAVE');
+                    } else {
+                        flujoColorIdx = (flujoColorIdx + 1) % 3;
+                        triggerHaptic('TICK_SUAVE');
+                    }
+                }
+            } else if (currentAppIndex === 7) { // Ruleta de Decisiones
+                if (eventType === 'released' && Math.abs(diffX) <= TAP_TOLERANCE && Math.abs(diffY) <= TAP_TOLERANCE) {
+                    const minusX = CX - R_CROWN, plusX = CX + R_CROWN;
+                    if (!ruletaSpinning && hitCircle(x, y, minusX, CY, R_DETAIL)) {
+                        ruletaDivisions = ruletaDivisions <= 2 ? 12 : ruletaDivisions - 1;
+                        ruletaHasResult = false; ruletaAngle = 0;
+                        triggerHaptic('TICK_SUAVE');
+                    } else if (!ruletaSpinning && hitCircle(x, y, plusX, CY, R_DETAIL)) {
+                        ruletaDivisions = ruletaDivisions >= 12 ? 2 : ruletaDivisions + 1;
+                        ruletaHasResult = false; ruletaAngle = 0;
+                        triggerHaptic('TICK_SUAVE');
+                    } else if (hitCircle(x, y, CX, CY, R_CONTROL)) {
+                        ruletaOmega = (12 + Math.random() * 10) * (Math.random() < 0.5 ? 1 : -1);
+                        ruletaSpinning = true; ruletaHasResult = false;
+                        triggerHaptic('CONFIRMACION');
+                    }
+                }
+            } else if (currentAppIndex === 8) { // Nadir
+                if (eventType === 'pressed') {
+                    imu.accelX = 0; imu.accelY = 0; triggerHaptic('CONFIRMACION');
+                }
+            } else if (currentAppIndex === 9) { // Aire (SENSOR -> WEB -> DEMO)
+                if (eventType === 'pressed') {
+                    const order = ['SENSOR', 'WEB', 'DEMO'];
+                    aireSource = order[(order.indexOf(aireSource) + 1) % order.length];
+                    envTemp = (20 + Math.random() * 7).toFixed(1);
+                    envHum = (38 + Math.random() * 25).toFixed(1);
+                    envIaq = Math.floor(35 + Math.random() * 90);
+                    triggerHaptic('TICK_SUAVE');
+                }
+            } else if (currentAppIndex === 10) { // Sistema
+                 if (eventType === 'pressed') {
+                     if (systemView === 'TIME_EDITOR') {
+                         if (y >= TIME_SAVE_Y) {
+                             systemView = 'OVERVIEW';
+                             triggerHaptic('CONFIRMACION');
+                             return;
+                         }
+                         if (y >= TIME_TAB_Y && y <= TIME_TAB_Y + TIME_TAB_H) {
+                             dateTimePage = x < CX ? 'TIME' : 'DATE';
+                             triggerHaptic('TICK_SUAVE');
+                             return;
+                         }
+                         const delta = Math.abs(y - TIME_UP_Y) <= R_DETAIL
+                             ? 1 : (Math.abs(y - TIME_DOWN_Y) <= R_DETAIL ? -1 : 0);
+                         if (!delta) return;
+                         if (x < EDGE_LEFT || x > EDGE_RIGHT) return;
+                         if (dateTimePage === 'TIME') {
+                             if (x < CX) editHour = (editHour + delta + 24) % 24;
+                             else editMinute = (editMinute + delta + 60) % 60;
+                         } else {
+                             const split1 = (COL_LEFT + CX) / 2;
+                             const split2 = (CX + COL_RIGHT) / 2;
+                             if (x < split1) editDay += delta;
+                             else if (x < split2) editMonth += delta;
+                             else editYear += delta;
+                             editMonth = ((editMonth - 1 + 12) % 12) + 1;
+                             editYear = Math.max(2000, Math.min(2099, editYear));
+                             const days = new Date(editYear, editMonth, 0).getDate();
+                             editDay = ((editDay - 1 + days) % days) + 1;
+                         }
+                         triggerHaptic('TICK_SUAVE');
+                         return;
+                     }
+
+                     if (Math.abs(y - DOT_Y) <= R_TOUCH) {
+                         let nearest = 0, best = Math.abs(x - dotX(0));
+                         for (let i = 1; i < SETTING_COUNT; i++) {
+                             const d = Math.abs(x - dotX(i));
+                             if (d < best) { best = d; nearest = i; }
+                         }
+                         settingSelectedIndex = nearest;
+                         triggerHaptic('TICK_SUAVE');
+                         return;
+                     }
+                     if (settingSelectedIndex === 0) {
+                         sysSettings.wifiEnabled = !sysSettings.wifiEnabled;
+                     } else if (settingSelectedIndex === 1) {
+                         const now = new Date();
+                         editYear = now.getFullYear(); editMonth = now.getMonth() + 1;
+                         editDay = now.getDate(); editHour = now.getHours(); editMinute = now.getMinutes();
+                         dateTimePage = 'TIME'; systemView = 'TIME_EDITOR';
+                     } else if (settingSelectedIndex === 2) {
+                         sysSettings.brightnessIdx = (sysSettings.brightnessIdx + 1) % 3;
+                     } else if (settingSelectedIndex === 3) {
+                         const opts = [15, 30, 60];
+                         sysSettings.autoSleepSec = opts[(opts.indexOf(sysSettings.autoSleepSec) + 1) % opts.length];
+                     } else if (settingSelectedIndex === 4) {
+                         toggleLanguage();
+                         return;
+                     } else if (settingSelectedIndex === 5) {
+                         sysSettings.monochromeMode = !sysSettings.monochromeMode;
+                     } else if (settingSelectedIndex === 6) {
+                         sysSettings.alarmMelody = (sysSettings.alarmMelody + 1) % 3;
+                         playMelody(['AVES', 'DESPIERTA', 'ANIMA'][sysSettings.alarmMelody]);
+                     }
+                     triggerHaptic('CONFIRMACION');
+                 }
+            }
+        }
+
+        setInterval(() => {
+            if (currentAppIndex === 2 && orbitaRunning) {
+                if (orbitaRemaining > 0) orbitaRemaining--;
+                else { 
+                    orbitaRunning = false; triggerHaptic('CRESCENDO'); triggerHaptic('DOBLE_PULSO'); 
+                    if (pomodoroState === 'WORK') {
+                        pomodoroCount++;
+                        if (pomodoroCount >= 4) {
+                            pomodoroState = 'LONG_BREAK';
+                            orbitaTotal = 20 * 60;
+                        } else {
+                            pomodoroState = 'SHORT_BREAK';
+                            orbitaTotal = 5 * 60;
+                        }
+                    } else {
+                        if (pomodoroState === 'LONG_BREAK') pomodoroCount = 0;
+                        pomodoroState = 'WORK';
+                        orbitaTotal = 25 * 60;
+                    }
+                    orbitaRemaining = orbitaTotal;
+                }
+            }
+            if (currentAppIndex === 5 && estelaTimerRunning) {
+                estelaRemaining--;
+                if (estelaRemaining === 300) triggerHaptic('DOBLE_PULSO');
+                else if (estelaRemaining === 60) triggerHaptic('CRESCENDO');
+                else if (estelaRemaining === 0) triggerHaptic('DOBLE_PULSO');
+            }
+        }, 1000);
+
+        // 7. Prisma
+        let isPrismaActive = false;
+
+        function drawPrisma() {
+            ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+
+            // Un prisma flotante mientras el simulador no genera el QR real.
+            ctx.fillStyle = ROLE.Accent;
+            ctx.beginPath(); ctx.moveTo(CX, CY - R_CONTROL);
+            ctx.lineTo(CX - R_CONTROL, Y_PHI_MAJOR);
+            ctx.lineTo(CX + R_CONTROL, Y_PHI_MAJOR); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = ROLE.Highlight;
+            ctx.beginPath(); ctx.moveTo(CX, CY - R_DETAIL);
+            ctx.lineTo(CX - R_DETAIL, CY + R_DETAIL);
+            ctx.lineTo(CX + R_DETAIL, CY + R_DETAIL); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = ROLE.Structure;
+            ctx.beginPath(); ctx.arc(CX, CY, R_MICRO, 0, Math.PI * 2); ctx.fill();
+
+            drawAppFrame('PRISMA', 'ESCANEA PARA ABRIR', ROLE.Accent);
+        }
+
+        function renderLoop() {
+            ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+
+            const brightness = updateTransition();
+
+            ctx.save();
+            const filters = [];
+            if (sysSettings.monochromeMode) filters.push('grayscale(100%) contrast(1.2)');
+            if (brightness < 1) filters.push(`brightness(${brightness.toFixed(3)})`);
+            if (filters.length) ctx.filter = filters.join(' ');
+
+            if (isSleeping) {
+                ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(CX, CY, 4, 0, Math.PI*2); ctx.fill();
+                ctx.restore();
+                requestAnimationFrame(renderLoop); return;
+            }
+
+            switch(currentAppIndex) {
+                case 0: drawNexo(); break;
+                case 1: drawAlba(); break;
+                case 2: drawOrbita(); break;
+                case 3: drawMeditar(); break;
+                case 4: drawRespirar(); break;
+                case 5: drawEstela(); break;
+                case 6: drawFlujo(); break;
+                case 7: drawRuleta(); break;
+                case 8: drawNadir(); break;
+                case 9: drawAire(); break;
+                case 10: drawSistema(); break;
+            }
+
+            for (let i = touchRipples.length - 1; i >= 0; i--) {
+                let r = touchRipples[i];
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI*2);
+                ctx.strokeStyle = `rgba(115, 194, 251, ${r.alpha})`; ctx.lineWidth = 2; ctx.stroke();
+                r.radius += 2; r.alpha -= 0.05;
+                if (r.alpha <= 0) touchRipples.splice(i, 1);
+            }
+            
+            ctx.restore();
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Iconos sólidos, mismas coordenadas que drawAppIcon en AmaneSerUI.cpp.
+        // El contorno fino anterior desaparecía a 26 px en la corona.
+        function drawAppIconShape(ctx, appId) {
+            const line = (x1, y1, x2, y2, w) => {
+                ctx.lineWidth = w; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            };
+            const disc = (x, y, r) => {
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            };
+            switch (appId) {
+                case 1: // Alba
+                    disc(0, 0, 8);
+                    line(0, -12, 0, -17, 3.5); line(0, 12, 0, 17, 3.5);
+                    line(-12, 0, -17, 0, 3.5); line(12, 0, 17, 0, 3.5);
+                    break;
+                case 2: // Orbita
+                    disc(0, 0, 8); line(-16, 6, 16, -6, 4); disc(13, -8, 4);
+                    break;
+                case 3: // Nadir
+                    line(-17, 0, 17, 0, 4); disc(0, 0, 7);
+                    break;
+                case 4: // Estela
+                    ctx.beginPath(); ctx.moveTo(-17, -11); ctx.lineTo(-3, 0);
+                    ctx.lineTo(-17, 11); ctx.closePath(); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(1, -12); ctx.lineTo(17, 0);
+                    ctx.lineTo(1, 12); ctx.closePath(); ctx.fill();
+                    break;
+                case 5: // Onda
+                    line(-10, -5, -10, 5, 5); line(0, -13, 0, 13, 5);
+                    line(10, -8, 10, 8, 5);
+                    break;
+                case 6: // Fugaz
+                    disc(0, 0, 12);
+                    break;
+                case 7: // Prisma
+                    ctx.fillRect(-16, -16, 13, 13); ctx.fillRect(3, -16, 13, 13);
+                    ctx.fillRect(-16, 3, 13, 13); ctx.fillRect(3, 3, 13, 13);
+                    break;
+                case 8: // Aire
+                    line(-17, -8, 8, -8, 4); line(-13, 0, 17, 0, 4);
+                    line(-17, 8, 4, 8, 4); disc(12, -8, 3); disc(9, 8, 3);
+                    break;
+                case 9: // Flujo
+                    line(-17, 2, -9, -7, 4); line(-9, -7, 0, 7, 4);
+                    line(0, 7, 9, -7, 4); line(9, -7, 17, 2, 4); disc(0, 7, 4);
+                    break;
+                case 10: // Sistema
+                    line(-16, -8, 16, -8, 3.5); line(-16, 8, 16, 8, 3.5);
+                    disc(-6, -8, 5); disc(6, 8, 5);
+                    break;
+                case 11: // Meditar
+                    disc(0, -3, 8);
+                    line(-14, 12, 14, 12, 4);
+                    break;
+                case 12: // Respirar
+                    disc(0, 0, 5);
+                    line(-8, -14, 8, -14, 3.8); line(-8, 14, 8, 14, 3.8);
+                    line(-14, -8, -14, 8, 3.8); line(14, -8, 14, 8, 3.8);
+                    break;
+                case 13: // Ruleta
+                    line(0, -15, 0, 15, 3.2);
+                    line(-13, -8, 13, 8, 3.2);
+                    line(-13, 8, 13, -8, 3.2);
+                    disc(0, 0, 4.5);
+                    disc(0, -16, 3.5);
+                    break;
+            }
+        }
+
+        function drawNexo() {
+            const n = NEXO_APPS.length;
+            const step = (Math.PI * 2) / n;
+            const angleFor = i => step * i - Math.PI / 2;
+
+            // Banda perimetral estructural. El índigo sirve como forma, nunca
+            // como texto: en negro se queda en 1.6:1.
+            const bandMid = (R_BAND_OUTER + R_BAND_INNER) / 2;
+            ctx.strokeStyle = ROLE.Structure; ctx.lineWidth = R_MICRO;
+            ctx.beginPath(); ctx.arc(CX, CY, bandMid, 0, Math.PI * 2); ctx.stroke();
+
+            // Arco de carga en los 5 px interiores de la banda, su división
+            // áurea. No añade ningún elemento nuevo a la pantalla.
+            if (batteryLevel >= 0) {
+                const gaugeMid = (R_BAND_GAUGE + R_BAND_INNER) / 2;
+                // Cargando va en verde, no en oro: el oro es el marcador de
+                // selección y ambos corren pegados en la misma banda.
+                const tint = batteryCharging ? ROLE.Success
+                           : batteryLow      ? ROLE.Danger
+                                             : ROLE.Accent;
+                ctx.lineWidth = R_BAND_GAUGE - R_BAND_INNER;
+                // Pista: sin ella lo no cargado mostraba el índigo del fondo de
+                // banda, que con el verde a cero se lee como negro y hacía parecer
+                // que el arco tuviera un mordisco.
+                ctx.strokeStyle = dim(tint, 90 / 255);
+                ctx.beginPath();
+                ctx.arc(CX, CY, gaugeMid, 0, Math.PI * 2);
+                ctx.stroke();
+                if (batteryLevel > 0) {
+                    ctx.strokeStyle = tint;
+                    ctx.beginPath();
+                    ctx.arc(CX, CY, gaugeMid, -Math.PI / 2,
+                            -Math.PI / 2 + Math.PI * 2 * batteryLevel / 100);
+                    ctx.stroke();
+                }
+            }
+
+            // La corona no gira: cada app conserva su lugar. Solo el marcador
+            // se anima, por el camino circular más corto.
+            const target = angleFor(nexoSelected);
+            let err = target - nexoMarkerAngle;
+            while (err > Math.PI) err -= Math.PI * 2;
+            while (err < -Math.PI) err += Math.PI * 2;
+            nexoMarkerAngle = approach(nexoMarkerAngle, nexoMarkerAngle + err);
+            // El marcador ocupa un arco derivado (32.5°), que cabe holgado en
+            // el hueco de 40° que deja cada app de la corona.
+            const markerHalf = arcRadians(ARC_TICK) / 2;
+            ctx.strokeStyle = ROLE.Highlight;
+            ctx.beginPath();
+            ctx.arc(CX, CY, bandMid, nexoMarkerAngle - markerHalf,
+                    nexoMarkerAngle + markerHalf);
+            ctx.stroke();
+
+            for (let i = 0; i < n; i++) {
+                const angle = angleFor(i);
+                const px = CX + Math.cos(angle) * R_CROWN;
+                const py = CY + Math.sin(angle) * R_CROWN;
+                ctx.save(); ctx.translate(px, py);
+                ctx.lineJoin = 'round';
+                if (i === nexoSelected) {
+                    ctx.fillStyle = ROLE.Highlight;
+                    ctx.beginPath(); ctx.arc(0, 0, R_TOUCH, 0, Math.PI * 2); ctx.fill();
+                    ctx.scale(0.62, 0.62);
+                    ctx.strokeStyle = ROLE.Surface; ctx.fillStyle = ROLE.Surface;
+                } else {
+                    ctx.scale(0.55, 0.55);
+                    ctx.strokeStyle = ROLE.OnSurfaceDim; ctx.fillStyle = ROLE.OnSurfaceDim;
+                }
+                drawAppIconShape(ctx, NEXO_APPS[i].icon);
+                ctx.restore();
+            }
+
+            // Nombre de la app seleccionada, arriba y discreto: la corona
+            // ya la señala con el disco y el marcador dorados.
+            const selected = NEXO_APPS[nexoSelected];
+            drawTextTracked(selected.name, CX, Y_TOP + R_MICRO, 'Title', ROLE.Accent);
+
+            // Nexo es la pantalla de inicio de un reloj: lo primero que debe
+            // decir es la hora. Va en el corte áureo menor.
+            const now = new Date();
+            const clock = `${String(now.getHours()).padStart(2, '0')}:` +
+                          `${String(now.getMinutes()).padStart(2, '0')}`;
+            drawText(clock, CX, Y_PHI_MINOR, 'Numeric', ROLE.OnSurface);
+
+            // Isotipo AmaneSer con su horizonte simétrico en el corte áureo mayor.
+            drawBrandmark(CX, Y_PHI_MAJOR, true, !batteryLow, !batteryLow);
+
+            // Nexo no usa drawAppFrame: su corona ocupa el anillo donde el
+            // resto de apps escribe su título. La corona es la affordance.
+        }
+
+        // Fila de controles de la alarma. Antes estas tres zonas eran
+        // invisibles: la única pista de que la mitad izquierda sumaba una hora
+        // estaba en el texto curvo del borde.
+        // El chip central muestra la hora que activa, así que la fila
+        // "ALARMA 07:30" que había encima sobra.
+        // La fila va POR DEBAJO del horizonte de la firma: antes ambos colgaban
+        // del mismo corte áureo y la línea del amanecer cruzaba los tres
+        // círculos por dentro.
+        const ALBA_CONTROL_R = R_DETAIL;                              // 34
+        const ALBA_CONTROL_Y = Y_PHI_MAJOR + ALBA_CONTROL_R + STROKE_HEAVY;  // 330
+
+        function drawAlba() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+
+            if (isAlarmRinging) {
+                // Volteo boca abajo apaga la alarma
+                if (imu.accelZ < -0.7) { isAlarmRinging = false; snoozeActive = false; triggerHaptic('CONFIRMACION'); }
+            }
+            if (isAlarmRinging && Math.floor(Date.now() / 300) % 2 === 0) {
+                ctx.fillStyle = ROLE.Structure; ctx.fillRect(0, 0, W, H);
+            }
+
+            if (albaMode === 'DIGITAL') {
+                // Disparo automatico del halcon cada hora en punto (XX:00)
+                if (now.getMinutes() === 0 && now.getSeconds() < 10 && now.getHours() !== albaLastHour) {
+                    albaLastHour = now.getHours();
+                    albaBirdStartAt = Date.now();
+                    albaBirdChimeDone = false;
+                } else if (now.getMinutes() !== 0) {
+                    albaLastHour = now.getHours();
+                }
+
+                // 1. Horizonte estructural del amanecer (cima en Y_PHI_MAJOR = 288)
+                drawSignature('Dawn');
+
+                // 2. Linea de luz amarilla simulando el alba sobre el horizonte
+                const horizonOffset = dx => BRAND_HORIZON_RADIUS -
+                    Math.sqrt(BRAND_HORIZON_RADIUS * BRAND_HORIZON_RADIUS - dx * dx);
+                const DAWN_HALF = R_HERO; // 144 px (simetrico con el isotipo)
+                const DAWN_SEGMENTS = 24;
+                // Halo calido en 4 tiras finas que suben 14 px sobre la curva
+                const glowLevels = [
+                    { lift: 13, alpha: 0.07, halfScale: 0.62, w: 3.0 },
+                    { lift: 9,  alpha: 0.14, halfScale: 0.76, w: 2.8 },
+                    { lift: 5,  alpha: 0.25, halfScale: 0.88, w: 2.5 },
+                    { lift: 2,  alpha: 0.45, halfScale: 0.96, w: 2.2 }
+                ];
+                ctx.lineCap = 'round';
+                for (const g of glowLevels) {
+                    const half = DAWN_HALF * g.halfScale;
+                    ctx.strokeStyle = dim(ROLE.Highlight, g.alpha);
+                    ctx.lineWidth = g.w;
+                    ctx.beginPath();
+                    for (let i = 0; i <= DAWN_SEGMENTS; i++) {
+                        const dx = -half + (2 * half * i) / DAWN_SEGMENTS;
+                        const px = CX + dx;
+                        const py = Y_PHI_MAJOR + horizonOffset(dx) - g.lift;
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+                // Filo principal dorado sobre la linea del alba, afinado en los extremos
+                let prevX = CX - DAWN_HALF;
+                let prevY = Y_PHI_MAJOR + horizonOffset(-DAWN_HALF);
+                for (let i = 1; i <= DAWN_SEGMENTS; i++) {
+                    const dx = -DAWN_HALF + (2 * DAWN_HALF * i) / DAWN_SEGMENTS;
+                    const nx = CX + dx;
+                    const ny = Y_PHI_MAJOR + horizonOffset(dx);
+                    const taper = Math.max(0, 1 - Math.abs(dx) / DAWN_HALF);
+                    ctx.strokeStyle = dim(ROLE.Highlight, 0.25 + 0.75 * taper);
+                    ctx.lineWidth = 1 + taper * (STROKE_REGULAR - 0.5);
+                    ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(nx, ny); ctx.stroke();
+                    prevX = nx; prevY = ny;
+                }
+
+                // 3. Reloj subido (CY - R_DETAIL = 199) y ampliado +9% (157 px)
+                ctx.save();
+                ctx.font = `${TEXT.Hero.weight} ${Math.round(TEXT.Hero.size * 1.09)}px ${TEXT.Hero.font}`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillStyle = ROLE.OnSurface;
+                ctx.fillText(`${hh}:${mm}`, CX, CY - R_DETAIL);
+                ctx.restore();
+
+                // 4. Silueta de halcon atravesando el cielo al pasar la hora
+                if (albaBirdStartAt > 0) {
+                    const elapsed = Date.now() - albaBirdStartAt;
+                    if (elapsed >= ALBA_BIRD_DURATION_MS) {
+                        albaBirdStartAt = 0;
+                    } else {
+                        const t = elapsed / ALBA_BIRD_DURATION_MS; // 0 -> 1
+                        if (t >= 0.48 && !albaBirdChimeDone) {
+                            albaBirdChimeDone = true;
+                            triggerHaptic('TICK_SUAVE');
+                        }
+                        // Trayectoria de izquierda a derecha en la franja libre superior
+                        const bx = (CX - R_CROWN) + (R_CROWN * 2) * t;
+                        const by = (Y_TOP + R_MICRO) - Math.sin(t * Math.PI) * R_MICRO +
+                                   Math.sin(t * Math.PI * 3.0) * 3.0;
+                        const fade = Math.sin(t * Math.PI);
+                        // Ciclo realista de halcon: 2 aletazos firmes y planeo elegante
+                        const glideEnv = (t > 0.36 && t < 0.70) ? 0.18 : 1.0;
+                        const flap = Math.sin(elapsed * 0.017) * glideEnv;
+
+                        ctx.save();
+                        ctx.translate(bx, by);
+                        // Ligero cabeceo siguiendo la tangente del arco
+                        ctx.rotate(-0.07 + Math.cos(t * Math.PI) * 0.09);
+                        const tint = dim(ROLE.Highlight, Math.min(1, fade * 1.4));
+                        ctx.fillStyle = tint;
+
+                        // Cuerpo aerodinamico fusiforme (cabeza adelantada hacia +X)
+                        ctx.beginPath();
+                        ctx.moveTo(15, 0);          // pico
+                        ctx.quadraticCurveTo(9, -3.5, 2, -3.2);
+                        ctx.lineTo(-10, -1.6);      // base de cola superior
+                        ctx.lineTo(-21, -4.2);      // abanico de cola superior
+                        ctx.lineTo(-18.5, 0);       // muesca central de cola
+                        ctx.lineTo(-21, 4.2);       // abanico de cola inferior
+                        ctx.lineTo(-10, 1.8);       // base de cola inferior
+                        ctx.quadraticCurveTo(2, 4.0, 10, 2.2);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Ala trasera (lejana, ligeramente atenuada para dar profundidad)
+                        const backTipX = -11 - flap * 3.0;
+                        const backTipY = -14 - flap * 9.0;
+                        ctx.fillStyle = dim(ROLE.Highlight, Math.min(1, fade * 0.85));
+                        ctx.beginPath();
+                        ctx.moveTo(5, -2.5);
+                        ctx.quadraticCurveTo(-1, -11 - flap * 4.0, backTipX, backTipY);
+                        ctx.quadraticCurveTo(-7, -7 - flap * 2.0, -5, -1.5);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Ala delantera en guadaña (larga, puntiaguda y barrida atras)
+                        const frontTipX = -14 - flap * 2.5;
+                        const frontTipY = -12 + flap * 14.0;
+                        const elbowX = 1;
+                        const elbowY = -5 + flap * 5.0;
+                        ctx.fillStyle = tint;
+                        ctx.beginPath();
+                        ctx.moveTo(6.5, -1.0);
+                        ctx.quadraticCurveTo(elbowX + 2, elbowY, frontTipX, frontTipY);
+                        ctx.quadraticCurveTo(-5, 1.5 + flap * 4.0, -6, 1.5);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.restore();
+                    }
+                }
+
+                // Tres objetivos de 68 px: +1 hora, la alarma misma y +5 min.
+                const hStr = String(alarmHour).padStart(2, '0');
+                const mStr = String(alarmMinute).padStart(2, '0');
+                const chip = (x, label, tint, solid) => {
+                    ctx.beginPath(); ctx.arc(x, ALBA_CONTROL_Y, ALBA_CONTROL_R, 0, Math.PI * 2);
+                    if (solid) { ctx.fillStyle = tint; ctx.fill(); }
+                    else {
+                        // STROKE_STRONG: con 3 px el suavizado deja sólo 2 a
+                        // color pleno y el botón se lee como un halo blando.
+                        smoothRing(x, ALBA_CONTROL_Y, ALBA_CONTROL_R,
+                                   STROKE_STRONG, tint, dim(tint, 0.18));
+                    }
+                    drawText(label, x, ALBA_CONTROL_Y, 'Label',
+                             solid ? ROLE.Surface : tint,
+                             ALBA_CONTROL_R * 2 - R_MICRO);
+                };
+                chip(COL_LEFT, '+1H', ROLE.Accent, false);
+                chip(COL_RIGHT, '+5M', ROLE.Accent, false);
+                chip(CX, `${hStr}:${mStr}`,
+                     alarmEnabled ? ROLE.Accent : ROLE.OnSurfaceDim, alarmEnabled);
+
+                drawAppFrame('ALBA',
+                             isAlarmRinging ? tr('TOCA PARA APAGAR', 'TAP TO STOP')
+                                            : tr('CENTRO: RELOJ DE SOL', 'CENTER: SUNDIAL'),
+                             isAlarmRinging ? ROLE.Danger : ROLE.OnSurfaceDim);
+            } else {
+                ctx.fillStyle = '#0d0f14';
+                ctx.beginPath(); ctx.arc(CX, CY, R_SAFE, 0, Math.PI * 2); ctx.fill();
+
+                // Sin anillo en R_SAFE: duplicaba el bisel físico y apretaba
+                // el título curvo, que corre justo por dentro.
+                [[R_HERO, STROKE_REGULAR], [R_ACTION, STROKE_REGULAR],
+                 [R_CONTROL, STROKE_REGULAR]]
+                    .forEach(([radius, width]) => ringCircle(radius, width, ROLE.Structure));
+
+                // Los numerales van un peldaño por dentro de la corona: a
+                // R_CROWN compartían radio con el anillo de chrome y XII
+                // chocaba con el título.
+                const NUMERAL_R = R_CROWN - R_TOUCH;
+                const MINUTE_R = R_HERO - R_TOUCH;
+                const numerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i * Math.PI / 6) - (Math.PI / 2);
+                    drawText(numerals[i], CX + Math.cos(angle) * NUMERAL_R,
+                             CY + Math.sin(angle) * NUMERAL_R, 'Label', ROLE.OnSurfaceDim);
+                }
+
+                const timeHours = now.getHours() + now.getMinutes() / 60;
+                const timeAngle = (timeHours % 12) * (Math.PI * 2 / 12) - Math.PI / 2;
+                // La sombra llega al borde del plato, no al del cristal.
+                const shadowRadius = NUMERAL_R - R_TOUCH;
+
+                ctx.fillStyle = 'rgba(5, 5, 7, 0.9)';
+                ctx.beginPath();
+                ctx.moveTo(CX, CY - R_CONTROL);
+                ctx.lineTo(CX + Math.cos(timeAngle) * shadowRadius,
+                           CY + Math.sin(timeAngle) * shadowRadius);
+                ctx.lineTo(CX, CY + R_TOUCH); ctx.closePath(); ctx.fill();
+
+                ctx.fillStyle = ROLE.Highlight;
+                ctx.beginPath(); ctx.moveTo(CX, CY - R_CONTROL);
+                ctx.lineTo(CX + R_MICRO, CY + R_TOUCH);
+                ctx.lineTo(CX, CY + R_DETAIL); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#B8860B';
+                ctx.beginPath(); ctx.moveTo(CX, CY - R_CONTROL);
+                ctx.lineTo(CX - R_MICRO, CY + R_TOUCH);
+                ctx.lineTo(CX, CY + R_DETAIL); ctx.closePath(); ctx.fill();
+
+                // El punto de minutos viaja entre los anillos R_HERO y
+                // R_ACTION: antes cruzaba el chrome, y sobre R_HERO pisaba
+                // los numerales.
+                const minAngle = (now.getMinutes() + now.getSeconds() / 60) * (Math.PI * 2 / 60) - Math.PI / 2;
+                ctx.fillStyle = ROLE.Accent;
+                ctx.beginPath();
+                ctx.arc(CX + Math.cos(minAngle) * MINUTE_R,
+                        CY + Math.sin(minAngle) * MINUTE_R,
+                        STROKE_STRONG, 0, Math.PI * 2);
+                ctx.fill();
+
+                drawAppFrame('ALBA', tr('CENTRO: RELOJ DIGITAL', 'CENTER: DIGITAL'), ROLE.OnSurfaceDim);
+            }
+        }
+
+        function drawOrbita() {
+            // El progreso es el dato principal de Órbita, así que ocupa un
+            // anillo grueso en R_HERO en vez de una banda capilar en el
+            // perímetro. Deja libre todo el anillo de chrome.
+            const bandMid = R_HERO;
+            let width = R_MICRO * 2;
+            ctx.lineCap = 'butt';
+            ringCircle(bandMid, width, ROLE.Structure);
+
+            const progress = orbitaRemaining / orbitaTotal;
+            const endAngle = (Math.PI * 2 * progress) - (Math.PI / 2);
+            // Color sólido atenuado, no alfa: superponer un translúcido sobre
+            // el anillo índigo daba tonos salmón que no están en la paleta.
+            let color = ROLE.Accent;
+            if (pomodoroState === 'SHORT_BREAK') {
+                const breath = (Math.sin(Date.now() / 300) + 1) / 2;
+                color = dim(ROLE.Accent, 0.43 + breath * 0.57);
+                width += breath * STROKE_REGULAR;
+            } else if (pomodoroState === 'LONG_BREAK') {
+                const breath = (Math.sin(Date.now() / 1000) + 1) / 2;
+                color = dim(ROLE.Highlight, 0.35 + breath * 0.65);
+                width += breath * STROKE_STRONG;
+            }
+            if (progress > 0) {
+                ctx.strokeStyle = color; ctx.lineWidth = width;
+                ctx.beginPath(); ctx.arc(CX, CY, bandMid, -Math.PI / 2, endAngle, false); ctx.stroke();
+            }
+
+            if (pomodoroState === 'WORK') {
+                const sunX = CX + Math.cos(endAngle) * bandMid;
+                const sunY = CY + Math.sin(endAngle) * bandMid;
+                ctx.fillStyle = ROLE.Highlight;
+                ctx.beginPath(); ctx.arc(sunX, sunY, R_MICRO, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = ROLE.OnSurface;
+                ctx.beginPath(); ctx.arc(sunX, sunY, STROKE_REGULAR, 0, Math.PI * 2); ctx.fill();
+            } else if (pomodoroState === 'LONG_BREAK') {
+                for (let i = 0; i < 4; i++) {
+                    const angle = (Date.now() / 2000) + (i * Math.PI / 2);
+                    ctx.fillStyle = ROLE.Highlight;
+                    ctx.beginPath();
+                    ctx.arc(CX + Math.cos(angle) * bandMid, CY + Math.sin(angle) * bandMid,
+                            STROKE_STRONG + 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const m = String(Math.floor(orbitaRemaining / 60)).padStart(2, '0');
+            const s = String(orbitaRemaining % 60).padStart(2, '0');
+            // Numeric, no Display: "25:00" a 89 px tocaba la banda de progreso.
+            drawText(`${m}:${s}`, CX, CY, 'Numeric', ROLE.OnSurface);
+
+            const phase = pomodoroState === 'WORK'
+                ? `${tr('TRABAJO', 'FOCUS')}  ${pomodoroCount + 1}/4`
+                : (pomodoroState === 'SHORT_BREAK' ? tr('DESCANSO CORTO', 'SHORT BREAK')
+                                                   : tr('DESCANSO LARGO', 'LONG BREAK'));
+            // La fase va dentro del anillo, bajo el cronómetro.
+            drawTextTracked(phase, CX, CY + R_CONTROL, 'Label', ROLE.OnSurfaceDim);
+
+            drawAppFrame('ORBITA',
+                         orbitaRunning ? tr('TOCA: PAUSAR', 'TAP: PAUSE')
+                                       : tr('TOCA: INICIAR', 'TAP: START'),
+                         orbitaRunning ? ROLE.Highlight : ROLE.Accent);
+        }
+
+        function drawNadir() {
+            nadirX = CX - (imu.accelX * R_CONTROL * 2);
+            nadirY = CY + (imu.accelY * R_CONTROL * 2);
+            const travel = Math.hypot(nadirX - CX, nadirY - CY);
+            if (travel > R_CONTROL * 2) {
+                nadirX = CX + (nadirX - CX) * (R_CONTROL * 2 / travel);
+                nadirY = CY + (nadirY - CY) * (R_CONTROL * 2 / travel);
+            }
+            const isLevel = Math.hypot(nadirX - CX, nadirY - CY) < 8;
+            if (isLevel && !nadirWasLevel) { triggerHaptic('CONFIRMACION'); nadirWasLevel = true; }
+            else if (!isLevel) nadirWasLevel = false;
+
+            // El nadir es el punto más bajo de la vertical.
+            drawSignature('Plumb');
+            // Plato áureo canónico: 144, 89 y 55 px.
+            ringCircle(R_HERO, STROKE_STRONG, ROLE.Structure);
+            ctx.globalAlpha = 0.67; ringCircle(R_ACTION, STROKE_REGULAR, ROLE.Structure);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = ROLE.Structure; ctx.lineWidth = STROKE_FINE;
+            ctx.beginPath();
+            ctx.moveTo(CX, CY - R_HERO); ctx.lineTo(CX, CY + R_HERO);
+            ctx.moveTo(CX - R_HERO, CY); ctx.lineTo(CX + R_HERO, CY);
+            ctx.stroke();
+            ringCircle(R_CONTROL, STROKE_STRONG, isLevel ? ROLE.Accent : ROLE.OnSurface);
+
+            const bubble = isLevel ? ROLE.Accent : ROLE.Highlight;
+            ctx.fillStyle = bubble;
+            ctx.beginPath(); ctx.arc(nadirX, nadirY, R_MICRO, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = bubble; ctx.globalAlpha = 0.59; ctx.lineWidth = STROKE_REGULAR;
+            ctx.beginPath(); ctx.arc(nadirX, nadirY, R_TOUCH, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            const px = ((nadirX - CX) / (R_CONTROL * 2) * 20).toFixed(1);
+            const py = ((nadirY - CY) / (R_CONTROL * 2) * 20).toFixed(1);
+            drawTextTracked(`X ${px >= 0 ? '+' : ''}${px}   Y ${py >= 0 ? '+' : ''}${py}`,
+                            CX, Y_BOTTOM, 'Label', bubble);
+
+            drawAppFrame('NADIR',
+                         isLevel ? tr('NIVEL PERFECTO', 'PERFECT LEVEL')
+                                 : tr('TOCA O B: CALIBRAR', 'TAP OR B: CALIBRATE'),
+                         bubble);
+        }
+
+        function drawEstela() {
+            if (estelaShowHelp) {
+                ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+                drawTextTracked(tr('EMPAREJAR BLE', 'PAIR BLE'), CX, Y_UPPER, 'Title', ROLE.Accent);
+                drawText(tr('1. ABRE BLUETOOTH EN PC', '1. OPEN BLUETOOTH ON PC'), CX, CY - R_TOUCH, 'Label', ROLE.OnSurface);
+                drawText(tr('2. ELIGE AMANESER ESTELA', '2. SELECT AMANESER ESTELA'), CX, CY + R_TOUCH, 'Label', ROLE.Highlight);
+                drawText(tr('SIN PIN  |  MANTEN: BORRAR', 'NO PIN  |  HOLD: FORGET'), CX, Y_LOWER, 'Caption', ROLE.OnSurfaceDim);
+                drawAppFrame('ESTELA', tr('TOCA PARA VOLVER', 'TAP TO RETURN'), ROLE.Accent);
+                return;
+            }
+            if (estelaBlackScreen) {
+                ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+                drawAppFrame('ESTELA', tr('ARRIBA: VOLVER', 'UP: RETURN'), ROLE.Danger);
+                return;
+            }
+
+            drawSignature('Wake');
+
+            const linked = estelaConnected;
+            const overtime = estelaRemaining < 0;
+            const totalSec = TALK_PRESET_MINUTES[estelaPresetIdx] * 60;
+            const timerColor = overtime ? ROLE.Danger
+                             : estelaRemaining <= 60 ? ROLE.Danger
+                             : estelaRemaining <= 300 ? ROLE.Highlight
+                                                      : ROLE.Accent;
+
+            // Banda perimetral exterior (212..207) de Talk Timer, libre del chrome
+            const bandMid = R_BAND_OUTER - STROKE_STRONG / 2;
+            ctx.lineCap = 'butt';
+            ctx.strokeStyle = dim(ROLE.Structure, 150 / 255);
+            ctx.lineWidth = STROKE_STRONG;
+            ctx.beginPath(); ctx.arc(CX, CY, bandMid, 0, Math.PI * 2); ctx.stroke();
+            if (overtime) {
+                ctx.strokeStyle = timerColor;
+                ctx.beginPath(); ctx.arc(CX, CY, bandMid, 0, Math.PI * 2); ctx.stroke();
+            } else if (estelaRemaining > 0 && totalSec > 0) {
+                const ratio = Math.max(0, Math.min(1, estelaRemaining / totalSec));
+                ctx.strokeStyle = timerColor;
+                ctx.beginPath();
+                ctx.arc(CX, CY, bandMid, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+                ctx.stroke();
+            }
+
+            const control = linked ? ROLE.Accent : ROLE.OnSurfaceDim;
+            const chevron = (x, dir, strength, pressed) => {
+                ctx.strokeStyle = dim(control, pressed ? 1 : strength / 255);
+                ctx.lineWidth = STROKE_STRONG;
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                const depth = R_MICRO * dir;
+                ctx.beginPath();
+                ctx.moveTo(x - depth, CY - R_TOUCH);
+                ctx.lineTo(x + depth, CY);
+                ctx.lineTo(x - depth, CY + R_TOUCH);
+                ctx.stroke();
+            };
+            const stops = [R_ACTION + R_DETAIL, R_HERO + STROKE_HEAVY];
+            const strengths = [240, 120];
+            for (let i = 0; i < 2; i++) {
+                chevron(CX - stops[i], -1, strengths[i], estelaLeftPressed);
+                chevron(CX + stops[i], 1, strengths[i], estelaRightPressed);
+            }
+
+            const bleColor = linked ? ROLE.Success : ROLE.OnSurfaceDim;
+            drawStatusDot(CX, Y_TOP - R_TOUCH, linked, bleColor);
+            drawText(linked ? tr('BLE LISTO', 'BLE READY') : 'BT: AMANESER ESTELA', CX,
+                     Y_TOP + R_MICRO, 'Label', bleColor);
+
+            const absSec = Math.abs(estelaRemaining);
+            const mm = String(Math.floor(absSec / 60)).padStart(2, '0');
+            const ss = String(absSec % 60).padStart(2, '0');
+            drawText(overtime ? `+${mm}:${ss}` : `${mm}:${ss}`, CX, CY, 'Numeric',
+                     overtime ? timerColor : ROLE.OnSurface);
+
+            if (!estelaTimerRunning) {
+                const chipW = R_HERO, chipH = R_DETAIL;
+                ctx.fillStyle = ROLE.SurfaceRaised;
+                ctx.beginPath();
+                ctx.roundRect(CX - chipW / 2, Y_LOWER - chipH / 2, chipW, chipH, chipH / 2);
+                ctx.fill();
+                ctx.strokeStyle = dim(ROLE.Highlight, 180 / 255);
+                ctx.lineWidth = STROKE_FINE;
+                ctx.beginPath();
+                ctx.roundRect(CX - chipW / 2, Y_LOWER - chipH / 2, chipW, chipH, chipH / 2);
+                ctx.stroke();
+                drawText(`< ${TALK_PRESET_MINUTES[estelaPresetIdx]} MIN >`,
+                         CX, Y_LOWER, 'Label', ROLE.Highlight);
+            } else {
+                let subLabel = tr('EN CURSO', 'RUNNING'), subColor = ROLE.Accent;
+                if (overtime) { subLabel = tr('TIEMPO EXTRA', 'OVERTIME'); subColor = timerColor; }
+                else if (estelaRemaining <= 60) { subLabel = tr('ULTIMO MINUTO', 'LAST MINUTE'); subColor = timerColor; }
+                else if (estelaRemaining <= 300) { subLabel = tr('RECTA FINAL', 'FINAL 5 MIN'); subColor = timerColor; }
+                drawTextTracked(subLabel, CX, Y_LOWER, 'Label', subColor);
+            }
+
+            drawAppFrame('ESTELA',
+                         linked ? tr('DESLIZA O B  |  ABAJO: NEGRO', 'SWIPE OR B  |  DOWN: BLACK')
+                                : tr('TOCA ARRIBA: GUIA BLE', 'TAP TOP: BLE GUIDE'),
+                         linked ? ROLE.Accent : ROLE.Highlight);
+        }
+
+        function drawRuleta() {
+            const WHEEL_RADIUS = R_HERO;
+            const HUB_RADIUS = R_CONTROL;
+            const LABEL_RADIUS = Math.floor((WHEEL_RADIUS + HUB_RADIUS) / 2) + 2;
+            const MINUS_X = CX - R_CROWN;
+            const PLUS_X = CX + R_CROWN;
+            const twoPi = Math.PI * 2;
+            const norm = a => ((a % twoPi) + twoPi) % twoPi;
+            const sectorAtPointer = () => {
+                const step = twoPi / ruletaDivisions;
+                return Math.min(ruletaDivisions - 1, Math.floor(norm(-ruletaAngle) / step));
+            };
+
+            if (ruletaSpinning) {
+                const dt = 0.016;
+                ruletaAngle = norm(ruletaAngle + ruletaOmega * dt);
+                ruletaOmega *= Math.exp(-1.65 * dt);
+                const cur = sectorAtPointer();
+                if (cur !== ruletaLastSector) {
+                    ruletaLastSector = cur;
+                    triggerHaptic('TICK_SUAVE');
+                }
+                if (Math.abs(ruletaOmega) <= 0.14) {
+                    ruletaOmega = 0;
+                    ruletaSpinning = false;
+                    ruletaWinner = cur;
+                    ruletaHasResult = true;
+                    triggerHaptic('CONFIRMACION');
+                }
+            }
+
+            // 1. Plato circular base y aro exterior
+            ctx.fillStyle = ROLE.SurfaceRaised;
+            ctx.beginPath(); ctx.arc(CX, CY, WHEEL_RADIUS, 0, twoPi); ctx.fill();
+            ringCircle(WHEEL_RADIUS, STROKE_STRONG, ROLE.Structure);
+
+            const stepRad = twoPi / ruletaDivisions;
+            const activeSector = sectorAtPointer();
+
+            // Resalte perimetral del sector activo
+            const winStart = -Math.PI / 2 + ruletaAngle + activeSector * stepRad;
+            ctx.strokeStyle = ruletaHasResult && !ruletaSpinning ? ROLE.Highlight : dim(ROLE.Accent, 160 / 255);
+            ctx.lineWidth = STROKE_HEAVY;
+            ctx.lineCap = 'butt';
+            ctx.beginPath();
+            ctx.arc(CX, CY, WHEEL_RADIUS - STROKE_HEAVY / 2, winStart, winStart + stepRad);
+            ctx.stroke();
+
+            // 2. Divisorias radiales y etiquetas
+            for (let i = 0; i < ruletaDivisions; i++) {
+                const edgeAngle = -Math.PI / 2 + ruletaAngle + i * stepRad;
+                ctx.strokeStyle = ROLE.Structure;
+                ctx.lineWidth = STROKE_REGULAR;
+                ctx.beginPath();
+                ctx.moveTo(CX + Math.cos(edgeAngle) * HUB_RADIUS, CY + Math.sin(edgeAngle) * HUB_RADIUS);
+                ctx.lineTo(CX + Math.cos(edgeAngle) * WHEEL_RADIUS, CY + Math.sin(edgeAngle) * WHEEL_RADIUS);
+                ctx.stroke();
+
+                const midAngle = edgeAngle + stepRad * 0.5;
+                const lx = CX + Math.cos(midAngle) * LABEL_RADIUS;
+                const ly = CY + Math.sin(midAngle) * LABEL_RADIUS;
+                const txt = ruletaDivisions === 2 ? (i === 0 ? tr('SI', 'YES') : 'NO') : String(i + 1);
+                drawText(txt, lx, ly, 'Label', i === activeSector ? ROLE.Highlight : ROLE.OnSurface);
+            }
+
+            // 3. Nucleo central limpio
+            smoothRing(CX, CY, HUB_RADIUS, STROKE_STRONG,
+                       ruletaHasResult && !ruletaSpinning ? ROLE.Highlight : ROLE.Accent,
+                       ROLE.Surface);
+            if (ruletaHasResult && !ruletaSpinning) {
+                const txt = ruletaDivisions === 2 ? (ruletaWinner === 0 ? tr('SI', 'YES') : 'NO') : String(ruletaWinner + 1);
+                drawText(txt, CX, CY, ruletaDivisions === 2 ? 'Title' : 'Numeric',
+                         ROLE.Highlight, HUB_RADIUS * 2 - R_TOUCH);
+            } else {
+                drawText(String(ruletaDivisions), CX, CY, 'Title', ROLE.OnSurface);
+            }
+
+            // 4. Fiel fijo dorado a las 12 en punto
+            const tipY = CY - WHEEL_RADIUS + STROKE_STRONG;
+            const baseY = CY - WHEEL_RADIUS - R_MICRO;
+            ctx.fillStyle = ROLE.Highlight;
+            ctx.beginPath();
+            ctx.moveTo(CX, tipY);
+            ctx.lineTo(CX - STROKE_HEAVY, baseY);
+            ctx.lineTo(CX + STROKE_HEAVY, baseY);
+            ctx.closePath(); ctx.fill();
+
+            // 5. Controles '-' y '+'
+            if (!ruletaSpinning) {
+                smoothRing(MINUS_X, CY, R_TOUCH, STROKE_REGULAR, ROLE.Accent, ROLE.Surface);
+                drawText('-', MINUS_X, CY, 'Label', ROLE.Accent);
+                smoothRing(PLUS_X, CY, R_TOUCH, STROKE_REGULAR, ROLE.Accent, ROLE.Surface);
+                drawText('+', PLUS_X, CY, 'Label', ROLE.Accent);
+            }
+
+            const hint = ruletaSpinning ? tr('GIRANDO...', 'SPINNING...')
+                       : ruletaDivisions === 2 ? tr('SI / NO  |  DESLIZA O B', 'YES / NO  |  SPIN OR B')
+                       : `${ruletaDivisions} ${tr('OPCIONES  |  GIRA O B', 'OPTIONS  |  SPIN OR B')}`;
+            drawAppFrame('RULETA', hint, ruletaHasResult && !ruletaSpinning ? ROLE.Highlight : ROLE.Accent);
+        }
+
+        function drawRespirar() {
+            ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+            // La tarjeta va SOLA: con el anillo lleno su trazo pasa por 133..154
+            // del centro, justo donde caían dos de las tres líneas.
+            if (Date.now() - breathEnteredAt < CARD_MS) {
+                drawText('Respirar', CX, Y_TOP + R_TOUCH, 'Numeric', ROLE.Accent);
+                drawText(tr('Sigue el anillo', 'Follow the ring'), CX, CY, 'Title', ROLE.OnSurface);
+                drawText(`${tr('Ciclo completo', 'Full cycle')} (${SESSION_CYCLES})`, CX, Y_LOWER, 'Label', ROLE.Highlight);
+                drawText(tr('Derecha o B: saltar', 'Right or B: skip'), CX, Y_LOWER + R_DETAIL, 'Label', ROLE.OnSurfaceDim);
+                return;
+            }
+            const p = BREATH_PRESETS[breathPreset];
+            const dur = p[breathPhaseIdx] * 1000;
+            const raw = dur === 0 ? 1 : (Date.now() - breathPhaseStart) / dur;
+            if (raw >= 1 && !window.__checkLayoutMode) {
+                breathPhaseStart = Date.now();
+                if (breathPhaseIdx === 2) {
+                    breathCycles = (breathCycles + 1) % SESSION_CYCLES;
+                    breathPreset = breathCycles;
+                    breathLevelUntil = Date.now() + 2000;
+                    breathPhaseIdx = 0;
+                    triggerHaptic(breathPreset === 5 ? 'DOBLE_PULSO' : 'TICK_SUAVE');
+                } else {
+                    breathPhaseIdx++;
+                    triggerHaptic('TICK_SUAVE');
+                }
+            }
+            const t = Math.max(0, Math.min(1, raw));
+            const eased = t * t * (3 - 2 * t);
+            const celeste = ROLE.Accent, dorado = ROLE.Highlight, rescoldo = ROLE.Ember;
+            let openness = 1, tint = dorado;
+            if (breathPhaseIdx === 0)      { openness = eased;     tint = blend(dim(celeste, 90/255), celeste, eased); }
+            else if (breathPhaseIdx === 1) { openness = 1;         tint = blend(celeste, dorado, eased); }
+            else                           { openness = 1 - eased; tint = blend(dorado, rescoldo, eased); }
+            // Peldaños de la escalera con razón φ²: radio 55->144, grosor 8->21.
+            // Rastro visual: el anillo se apaga un poco con cada ciclo, y en la
+            // última exhalación se reduce hasta desaparecer.
+            let trail = 255 - (105 * breathCycles) / SESSION_CYCLES;
+            if (breathCycles === SESSION_CYCLES - 1 && breathPhaseIdx === 2) {
+                trail *= 1 - eased;
+            }
+            tint = dim(tint, trail / 255);
+
+            // Mínimo a R_ACTION: con 55 el disco libre eran 51 px y la palabra de
+            // dentro llegaba a rozar el trazo. 144/89 = φ.
+            const radius = R_ACTION + (R_HERO - R_ACTION) * openness;
+            const thickness = STROKE_HEAVY + (R_TOUCH - STROKE_HEAVY) * openness;
+            // Avance de la sesión en el borde. Va en la banda perimetral, libre
+            // en esta pantalla, y usa la subdivisión áurea que ya existe. Avanza
+            // de forma continua: cuenta la fracción del ciclo en curso, así que
+            // se mueve siempre y no delata cuántos ciclos van.
+            const cycleSeconds = p[0] + p[1] + p[2];
+            const doneInCycle = breathPhaseIdx === 1 ? p[0]
+                              : breathPhaseIdx === 2 ? p[0] + p[1] : 0;
+            const within = cycleSeconds === 0 ? 0
+                         : (doneInCycle + p[breathPhaseIdx] * Math.min(t, 1)) / cycleSeconds;
+            const session = Math.min(1, (breathCycles + within) / SESSION_CYCLES);
+            if (session > 0 && trail > 0) {
+                ctx.strokeStyle = dim(ROLE.Accent, (90 * trail / 255) / 255);
+                ctx.lineWidth = R_BAND_GAUGE - R_BAND_INNER;
+                ctx.beginPath();
+                ctx.arc(CX, CY, (R_BAND_GAUGE + R_BAND_INNER) / 2,
+                        -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * session);
+                ctx.stroke();
+            }
+
+            // El interior también respira: un disco apenas encendido del color
+            // de la fase. Con el centro negro el anillo parecía un aro flotando.
+            ctx.fillStyle = dim(tint, 28 / 255);
+            ctx.beginPath();
+            ctx.arc(CX, CY, Math.max(1, radius - thickness / 2), 0, Math.PI * 2);
+            ctx.fill();
+            smoothRing(CX, CY, radius, thickness, tint, dim(tint, 28 / 255));
+
+            // Tarjeta de entrada: dice qué es y cómo se sale, y se retira sola.
+
+            // La instrucción en todos los pasos. Sin contador: la progresión
+            // se comunica apagando el anillo, no escribiendo "3 de 10".
+            const verb = [tr('INHALA', 'INHALE'), tr('RETEN', 'HOLD'), tr('EXHALA', 'EXHALE')][breathPhaseIdx];
+            drawText(verb, CX, CY - R_MICRO, 'Title', tint);
+            // El nivel DENTRO del anillo: en Y_TOP quedaba a 144 del centro,
+            // justo por donde pasa el trazo cuando está lleno.
+            if (Date.now() < breathLevelUntil) {
+                const p = BREATH_PRESETS[breathPreset];
+                const fam = sysSettings.english
+                    ? (BREATH_NAMES[breathPreset] === 'Calma' ? 'Calm' : 'Balance')
+                    : BREATH_NAMES[breathPreset];
+                drawText(fam, CX, CY + R_TOUCH, 'Label',
+                         ROLE.Highlight);
+                drawText(`${p[0]} . ${p[1]} . ${p[2]}`, CX, CY + R_CONTROL,
+                         'Caption', ROLE.OnSurfaceDim);
+            }
+        }
+
+        function drawMeditar() {
+            ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
+            const anchorY = [Y_UPPER, CY, Y_LOWER];
+            // El selector entra desplegandose desde el borde y sale
+            // replegandose por donde vino: la misma funcion, con el factor al
+            // derecho o al reves.
+            const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+            const paintSelector = (unfold) => {
+                if (unfold <= 0) return;
+                const originY = CY - R_SCREEN;
+                const radii = [R_HERO, R_SCREEN, R_SCREEN + R_HERO];
+                const dims = [70, 120, 180];
+                for (let i = 2; i >= 0; i--) {
+                    const r = radii[i] * unfold;
+                    if (r <= 0) continue;
+                    ctx.fillStyle = dim(ROLE.Structure, dims[i] / 255);
+                    ctx.beginPath(); ctx.arc(CX, originY, r, 0, Math.PI); ctx.fill();
+                }
+                // Los rótulos y el indicador con el factor al cuadrado: entran
+                // después de las bandas y se van antes que ellas.
+                const ink = unfold * unfold;
+                if (ink < 0.03) return;
+                const labelY = [R_ACTION + R_TOUCH, Y_PHI_MINOR, Y_PHI_MAJOR];
+                const medNames = sysSettings.english ? ['Begin', 'Settle', 'Deepen'] : MEDITATE_NAMES;
+                for (let i = 0; i < 3; i++) {
+                    const base = i === meditateAnchor ? ROLE.Highlight : ROLE.OnSurfaceDim;
+                    drawText(`${medNames[i]} ${MEDITATE_MINUTES[i]} min`,
+                             CX, labelY[i], 'Label', dim(base, ink));
+                }
+                // Marca del botón físico: sólo una punta que apunta hacia él,
+                // latiendo. La línea y la pastilla añadían piezas sin añadir
+                // información.
+                const ang = -Math.PI / 4;
+                const pulse = 0.55 + 0.45 * Math.sin(Date.now() / 380);
+                const beat = ink * (0.55 + 0.45 * pulse);
+                const ax = CX + R_SAFE * Math.cos(ang);
+                const ay = CY + R_SAFE * Math.sin(ang);
+                const hx = CX + (R_SAFE - R_DETAIL) * Math.cos(ang);
+                const hy = CY + (R_SAFE - R_DETAIL) * Math.sin(ang);
+                const px = R_TOUCH * -Math.sin(ang);
+                const py = R_TOUCH * Math.cos(ang);
+                ctx.fillStyle = dim(ROLE.Highlight, beat);
+                ctx.beginPath();
+                ctx.moveTo(ax, ay); ctx.lineTo(hx - px, hy - py);
+                ctx.lineTo(hx + px, hy + py); ctx.closePath(); ctx.fill();
+                drawText('Meditar', CX, R_DETAIL, 'Numeric', dim(ROLE.Highlight, ink));
+            };
+
+            if (meditate === 'SELECTOR') {
+                paintSelector(ss((Date.now() - meditateSelectorAt) / UNFOLD_MS));
+                return;
+            }
+            const sinceStart = Date.now() - meditateStart;
+            if (sinceStart < UNFOLD_MS) {
+                paintSelector(1 - ss(sinceStart / UNFOLD_MS));
+                return;
+            }
+            // Eclipse: la sombra se retira con la sesión. Structure es 1.62:1
+            // sobre negro, el contraste más bajo del sistema.
+            const total = MEDITATE_MINUTES[meditateAnchor] * 60000;
+            const progress = Math.min(1, (sinceStart - UNFOLD_MS - CARD_MS - COUNTDOWN_MS) / total);
+            // La tarjeta va SOLA: al empezar la sombra ocupa todo el centro y
+            // por encima de ella la cuerda del círculo de contenido ya es cero.
+            // Cuenta atrás: un dígito por segundo con un aro que se cierra.
+            if (sinceStart >= UNFOLD_MS + CARD_MS &&
+                sinceStart < UNFOLD_MS + CARD_MS + COUNTDOWN_MS) {
+                const elapsed = sinceStart - UNFOLD_MS - CARD_MS;
+                const remaining = 3 - Math.floor(elapsed / 1000);
+                const within = (elapsed % 1000) / 1000;
+                // Sin el desplazamiento de 25 px del firmware: aquí el
+                // textBaseline 'middle' del canvas ya centra sobre el cuadratín,
+                // mientras que LovyanGFX centra la caja de línea completa.
+                drawText(String(remaining), CX, CY, 'Hero', ROLE.Highlight);
+                ctx.strokeStyle = dim(ROLE.Highlight, 130 / 255);
+                ctx.lineWidth = STROKE_HEAVY;
+                ctx.beginPath();
+                ctx.arc(CX, CY, R_ACTION - STROKE_HEAVY / 2,
+                        -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (1 - within));
+                ctx.stroke();
+                return;
+            }
+
+            if (sinceStart < UNFOLD_MS + CARD_MS) {
+                const medNames = sysSettings.english ? ['Begin', 'Settle', 'Deepen'] : MEDITATE_NAMES;
+                drawText(medNames[meditateAnchor], CX, Y_UPPER, 'Title',
+                         ROLE.Highlight);
+                drawText(`${MEDITATE_MINUTES[meditateAnchor]} ${tr('MINUTOS', 'MINUTES')}`, CX, CY,
+                         'Numeric', ROLE.OnSurface);
+                drawText(tr('TOCA PARA TERMINAR', 'TAP TO FINISH'), CX, Y_LOWER, 'Label',
+                         ROLE.OnSurfaceDim);
+                return;
+            }
+            // Una sombra que CRUZA la luz, no un disco que crece desde el
+            // centro. 144/89 = φ, y el viaje 233 = 89+144 es la distancia exacta
+            // a la que la sombra suelta la luz.
+            ctx.fillStyle = dim(ROLE.Highlight, 150/255);
+            ctx.beginPath(); ctx.arc(CX, CY, R_ACTION, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dim(ROLE.Structure, 90/255);
+            ctx.beginPath();
+            // Sombra y luz del MISMO tamaño: en un eclipse total los dos
+            // cuerpos se ven casi iguales, y de ahí el anillo de luz.
+            ctx.arc(CX + R_CROWN * progress, CY, R_ACTION, 0, Math.PI * 2);
+            ctx.fill();
+            // El aro va DESPUÉS de la sombra: antes quedaba tapado justo por la
+            // parte que interesa ver.
+            ctx.strokeStyle = ROLE.Highlight; ctx.lineWidth = STROKE_STRONG;
+            ctx.beginPath(); ctx.arc(CX, CY, R_ACTION, 0, Math.PI * 2); ctx.stroke();
+
+        }
+
+        function drawAire() {
+            drawSignature('Currents');
+
+            const breath = (Math.sin(Date.now() / 400) + 1) / 2;
+            const iaqColor = envIaq > 150 ? ROLE.Danger
+                                          : (envIaq > 100 ? ROLE.Highlight : ROLE.Accent);
+            const badgeColor = aireSource === 'SENSOR' ? ROLE.Success
+                             : aireSource === 'WEB'    ? ROLE.Accent
+                                                       : ROLE.OnSurfaceDim;
+            drawText(aireSource, CX, Y_TOP, 'Caption', badgeColor);
+
+            // Dos medidores gemelos en las columnas áureas.
+            const gauges = [
+                { x: COL_LEFT, label: 'TEMP', tint: ROLE.Highlight, value: envTemp, unit: 'C' },
+                { x: COL_RIGHT, label: 'HUM', tint: ROLE.Accent, value: envHum, unit: '%' }
+            ];
+            for (const g of gauges) {
+                drawTextTracked(g.label, g.x, Y_TOP, 'Label', g.tint);
+                ctx.fillStyle = g.tint; ctx.globalAlpha = 0.11;
+                ctx.beginPath(); ctx.arc(g.x, Y_PHI_MINOR, R_CONTROL, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = g.tint; ctx.lineWidth = STROKE_STRONG;
+                ctx.beginPath(); ctx.arc(g.x, Y_PHI_MINOR, R_CONTROL, 0, Math.PI * 2); ctx.stroke();
+                drawText(g.value, g.x, Y_PHI_MINOR, 'Title', ROLE.OnSurface);
+                drawText(g.unit, g.x, Y_PHI_MINOR + R_DETAIL, 'Caption', g.tint);
+            }
+
+            ctx.fillStyle = iaqColor; ctx.globalAlpha = 0.09;
+            ctx.beginPath(); ctx.arc(CX, Y_LOWER, R_CONTROL, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.39 + breath * 0.61;
+            ctx.strokeStyle = iaqColor; ctx.lineWidth = STROKE_STRONG;
+            ctx.beginPath(); ctx.arc(CX, Y_LOWER, R_CONTROL + breath * STROKE_STRONG, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+            drawText(envIaq, CX, Y_LOWER, 'Numeric', ROLE.OnSurface);
+            drawText('IAQ', CX, Y_LOWER - R_DETAIL, 'Caption', iaqColor);
+
+            const hint = aireSource === 'SENSOR' ? tr('SENSOR  |  B: REFRESCAR', 'SENSOR  |  B: REFRESH')
+                       : aireSource === 'WEB'    ? tr('OPEN-METEO  |  B: REFRESCAR', 'OPEN-METEO  |  B: REFRESH')
+                                                 : tr('MODO DEMO  |  B: CONECTAR', 'DEMO MODE  |  B: CONNECT');
+            drawAppFrame('AIRE', hint, badgeColor);
+        }
+
+        // Pigmentos separados un peldaño completo (55 px) para que los tres
+        // objetivos táctiles de 44 px no se solapen.
+        const FLUJO_SWATCH_Y = Y_TOP;
+        const flujoSwatchX = i => CX + (i - 1) * R_CONTROL;
+
+        function drawFlujo() {
+            const colors = [ROLE.Accent, ROLE.Highlight, ROLE.Danger];
+            if (flujoMode === 'FLUIDBOX') {
+                // Vasija circular con fondo sutil para resaltar la masa liquida
+                ctx.fillStyle = ROLE.SurfaceRaised;
+                ctx.beginPath(); ctx.arc(CX, CY, R_HERO, 0, Math.PI * 2); ctx.fill();
+                ringCircle(R_HERO + STROKE_STRONG, STROKE_FINE, dim(ROLE.Structure, 170 / 255));
+
+                const tiltMag = Math.hypot(imu.accelX, imu.accelY);
+                const gx = -imu.accelX * 0.65;
+                const gy = tiltMag < 0.04 ? 0.45 : imu.accelY * 0.65;
+                const wall = R_HERO - 6;
+                const minDist = 11.0;
+                const minDist2 = minDist * minDist;
+                const n = flujoParticles.length;
+
+                for (let i = 0; i < n; i++) {
+                    const p = flujoParticles[i];
+                    p.vx = (p.vx + gx) * 0.965;
+                    p.vy = (p.vy + gy) * 0.965;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                }
+
+                // Separacion incompresible (3 pasadas) para mantener volumen liquido real
+                for (let iter = 0; iter < 3; iter++) {
+                    for (let i = 0; i < n; i++) {
+                        const a = flujoParticles[i];
+                        for (let j = i + 1; j < n; j++) {
+                            const b = flujoParticles[j];
+                            const dx = b.x - a.x, dy = b.y - a.y;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 > 0.001 && d2 < minDist2) {
+                                const d = Math.sqrt(d2);
+                                const push = 0.45 * (minDist - d) / d;
+                                const ox = dx * push, oy = dy * push;
+                                a.x -= ox; a.y -= oy;
+                                b.x += ox; b.y += oy;
+                                a.vx -= ox * 0.15; a.vy -= oy * 0.15;
+                                b.vx += ox * 0.15; b.vy += oy * 0.15;
+                            }
+                        }
+                        const r = Math.hypot(a.x, a.y);
+                        if (r > wall) {
+                            const nx = a.x / r, ny = a.y / r;
+                            a.x = nx * wall; a.y = ny * wall;
+                            const vn = a.vx * nx + a.vy * ny;
+                            if (vn > 0) { a.vx -= vn * nx * 1.15; a.vy -= vn * ny * 1.15; }
+                        }
+                    }
+                }
+
+                const base = flujoColorIdx === 0 ? ROLE.Accent
+                           : flujoColorIdx === 1 ? dim(ROLE.Highlight, 195 / 255)
+                                                 : ROLE.Ember;
+                const crest = flujoColorIdx === 2 ? ROLE.Highlight : ROLE.OnSurface;
+                const mid = blend(flujoColorIdx === 0 ? ROLE.Accent
+                                : flujoColorIdx === 1 ? ROLE.Highlight : ROLE.Ember,
+                                  crest, 0.45);
+                for (let i = 0; i < n; i++) {
+                    const p = flujoParticles[i];
+                    const sp2 = p.vx * p.vx + p.vy * p.vy;
+                    ctx.fillStyle = sp2 > 14 ? crest : (sp2 > 4.5 ? mid : base);
+                    ctx.beginPath(); ctx.arc(CX + p.x, CY + p.y, 5.2, 0, Math.PI * 2); ctx.fill();
+                }
+            } else {
+                if (flujoFirstFrame) {
+                    flujoCtxOff.fillStyle = ROLE.Surface;
+                    flujoCtxOff.fillRect(0, 0, W, H); flujoFirstFrame = false;
+                }
+                flujoX += (imu.accelX * -15.0); flujoY += (imu.accelY * 15.0);
+                const ox = flujoX - CX, oy = flujoY - CY;
+                const dist = Math.hypot(ox, oy);
+                if (dist > R_HERO && dist > 0) {
+                    flujoX = CX + (ox / dist) * R_HERO;
+                    flujoY = CY + (oy / dist) * R_HERO;
+                }
+                const speed = Math.hypot(imu.accelX, imu.accelY) * 15;
+                const spread = 1 - Math.min(speed / 15, 1) * 0.45;
+                flujoCtxOff.fillStyle = colors[flujoColorIdx];
+                flujoCtxOff.beginPath();
+                flujoCtxOff.arc(flujoX, flujoY, Math.max(1, R_TOUCH * spread), 0, Math.PI * 2);
+                flujoCtxOff.fill();
+                ctx.drawImage(flujoCanvasOffscreen, 0, 0);
+            }
+
+            for (let i = 0; i < 3; i++) {
+                const x = flujoSwatchX(i);
+                if (i === flujoColorIdx) {
+                    ctx.strokeStyle = ROLE.OnSurface; ctx.lineWidth = STROKE_REGULAR;
+                    ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, R_TOUCH, 0, Math.PI * 2); ctx.stroke();
+                }
+                ctx.fillStyle = colors[i];
+                ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, R_MICRO, 0, Math.PI * 2); ctx.fill();
+            }
+
+            if (Date.now() < flujoModeLabelUntil) {
+                drawTextTracked(flujoMode === 'FLUIDBOX' ? 'FLUIDBOX' : tr('ACUARELA', 'WATERCOLOR'),
+                                CX, Y_UPPER, 'Label', ROLE.OnSurface);
+            } else if (Date.now() < flujoColorLabelUntil) {
+                const cNames = sysSettings.english ? ['WATER', 'GOLD', 'MAGMA'] : ['AGUA', 'ORO', 'MAGMA'];
+                drawTextTracked(cNames[flujoColorIdx],
+                                CX, Y_UPPER, 'Label', colors[flujoColorIdx]);
+            }
+
+            drawAppFrame('FLUJO',
+                         flujoMode === 'FLUIDBOX' ? tr('INCLINA  |  B: ACUARELA', 'TILT  |  B: WATERCOLOR')
+                                                  : tr('TOCA: LEVANTAR  |  B: FLUIDO', 'TAP: LIFT  |  B: FLUID'),
+                         colors[flujoColorIdx]);
+        }
+
+        // Fila de puntos: seis objetivos separados un peldaño completo, con
+        // área de impacto de 55 px. Antes medían 8 px y la zona sensible se
+        // calculaba con literales (68, 123) que no derivaban de nada.
+        // Con siete ajustes, a 55 px de separación los puntos se saldrían del
+        // área segura, así que bajan a 34.
+        const SETTING_COUNT = 8;
+        const DOT_SPACING = R_DETAIL;
+        const DOT_Y = Y_TOP;
+        const dotX = i => CX + (2 * i - (SETTING_COUNT - 1)) * DOT_SPACING / 2;
+        const TIME_TAB_H = R_DETAIL + R_MICRO;
+        const TIME_TAB_Y = Y_UPPER - R_DETAIL;
+        const TIME_UP_Y = Y_PHI_MINOR;
+        const TIME_DOWN_Y = Y_PHI_MAJOR;
+        const TIME_SAVE_Y = Y_LOWER + R_TOUCH;
+
+        function drawSistema() {
+            if (systemView === 'TIME_EDITOR') { drawTimeEditor(); return; }
+
+            const melodies = ['AVES', 'DESPIERTA', 'ANIMA'];
+            const brightNames = sysSettings.english ? ['SOFT', 'NORMAL', 'HIGH'] : ['SUAVE', 'NORMAL', 'ALTO'];
+            const settings = [
+                { name: 'WI-FI', status: sysSettings.wifiEnabled ? tr('CONECTADO', 'CONNECTED') : tr('APAGADO', 'OFF'),
+                  detail: tr('BAJO DEMANDA', 'ON DEMAND'), action: tr('CONFIGURAR', 'CONFIGURE'), color: ROLE.Accent },
+                { name: tr('FECHA/HORA', 'DATE/TIME'),
+                  status: `${String(editHour).padStart(2, '0')}:${String(editMinute).padStart(2, '0')}`,
+                  detail: `${String(editDay).padStart(2, '0')}/${String(editMonth).padStart(2, '0')}/${editYear}`,
+                  action: tr('CONFIGURAR', 'SET TIME'), color: ROLE.Highlight },
+                { name: tr('BRILLO', 'BRIGHTNESS'), status: brightNames[sysSettings.brightnessIdx],
+                  detail: tr('ESCALA AUREA AMOLED', 'GOLDEN AMOLED SCALE'), action: tr('CAMBIAR', 'CYCLE'), color: ROLE.Highlight },
+                { name: tr('REPOSO', 'AUTO SLEEP'), status: `${sysSettings.autoSleepSec} ${tr('SEG', 'SEC')}`,
+                  detail: tr('APAGADO AUTOMATICO', 'SCREEN TIMEOUT'), action: tr('CAMBIAR', 'CYCLE'), color: ROLE.Accent },
+                { name: tr('IDIOMA', 'LANGUAGE'), status: sysSettings.english ? 'EN' : 'ES',
+                  detail: sysSettings.english ? 'ENGLISH' : 'ESPANOL', action: tr('CAMBIAR', 'SWITCH'), color: ROLE.Accent },
+                { name: tr('MODO NOCHE', 'NIGHT MODE'), status: sysSettings.monochromeMode ? tr('ACTIVO', 'ACTIVE') : 'COLOR',
+                  detail: tr('INTERFAZ MONOCROMA', 'MONOCHROME UI'), action: tr('CAMBIAR', 'TOGGLE'), color: ROLE.OnSurfaceDim },
+                { name: tr('MELODIA', 'MELODY'), status: melodies[sysSettings.alarmMelody],
+                  detail: tr('SONIDO DE ALARMA', 'ALBA ALARM'), action: tr('SIGUIENTE', 'NEXT'), color: ROLE.Danger },
+                { name: tr('BATERIA', 'BATTERY'),
+                  status: batteryLevel < 0 ? tr('SIN LECTURA', 'NO READING') : `${batteryLevel}%`,
+                  detail: batteryCharging ? tr('CARGANDO', 'CHARGING')
+                        : batteryLow      ? tr('AHORRO DE ENERGIA', 'LOW BATTERY') : tr('CON BATERIA', 'ON BATTERY'),
+                  action: tr('ACTUALIZAR', 'TELEMETRY'), color: ROLE.Success }
+            ];
+            const s = settings[settingSelectedIndex];
+
+            for (let i = 0; i < SETTING_COUNT; i++) {
+                drawStatusDot(dotX(i), DOT_Y, i === settingSelectedIndex, s.color);
+            }
+
+            drawTextTracked(s.name, CX, Y_UPPER, 'Title', s.color);
+            drawCard(171, 124, s.color);
+            const isNumeric = (settingSelectedIndex === 1 || settingSelectedIndex === 7);
+            if (isNumeric) {
+                drawText(s.status, CX, 208, 'Numeric', s.color);
+            } else {
+                drawTextTracked(s.status, CX, 208, 'Title', s.color);
+            }
+            drawText(s.detail, CX, 264, 'Label', s.color);
+            drawActionButton(Y_LOWER, s.action, s.color, true);
+
+            drawAppFrame('SISTEMA', tr('DESLIZA Y TOCA', 'SWIPE AND TAP'), ROLE.OnSurfaceDim);
+        }
+
+        function drawTimeEditor() {
+            const onTime = dateTimePage === 'TIME';
+            const active = onTime ? ROLE.Accent : ROLE.Highlight;
+            const tabW = R_ACTION, tabX = COL_LEFT;
+
+            // Selector de dos pestañas centrado sobre la columna áurea.
+            ctx.strokeStyle = active; ctx.globalAlpha = 0.43; ctx.lineWidth = STROKE_FINE;
+            ctx.beginPath(); ctx.roundRect(tabX, TIME_TAB_Y, tabW * 2, TIME_TAB_H, TIME_TAB_H / 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = active;
+            ctx.beginPath();
+            ctx.roundRect(tabX + (onTime ? 0 : tabW) + STROKE_REGULAR, TIME_TAB_Y + STROKE_REGULAR,
+                          tabW - STROKE_REGULAR * 2, TIME_TAB_H - STROKE_REGULAR * 2,
+                          (TIME_TAB_H - STROKE_REGULAR * 2) / 2);
+            ctx.fill();
+            drawText(tr('HORA', 'TIME'), tabX + tabW / 2, TIME_TAB_Y + TIME_TAB_H / 2, 'Label',
+                     onTime ? ROLE.Surface : ROLE.OnSurfaceDim);
+            drawText(tr('FECHA', 'DATE'), tabX + tabW * 1.5, TIME_TAB_Y + TIME_TAB_H / 2, 'Label',
+                     onTime ? ROLE.OnSurfaceDim : ROLE.Surface);
+
+            if (onTime) {
+                // Dos columnas a un peldaño del centro: a COL_LEFT/COL_RIGHT
+                // quedaba un hueco de 178 px y la hora se leía como dos cifras
+                // sueltas.
+                const hx = CX - R_CONTROL, mx = CX + R_CONTROL;
+                [hx, mx].forEach(x => drawStepper(x, TIME_UP_Y, TIME_DOWN_Y, active));
+                drawText(String(editHour).padStart(2, '0'), hx, CY, 'Numeric', ROLE.OnSurface);
+                drawText(':', CX, CY, 'Numeric', active);
+                drawText(String(editMinute).padStart(2, '0'), mx, CY, 'Numeric', ROLE.OnSurface);
+            } else {
+                const centers = [COL_LEFT, COL_CENTER, COL_RIGHT];
+                const labels = sysSettings.english ? ['DAY', 'MON', 'YR'] : ['DIA', 'MES', 'ANO'];
+                const values = [String(editDay).padStart(2, '0'),
+                                String(editMonth).padStart(2, '0'), String(editYear)];
+                centers.forEach((x, i) => {
+                    drawStepper(x, TIME_UP_Y, TIME_DOWN_Y, active);
+                    // Title, no Numeric: a 55 px los valores tocaban los
+                    // steppers de abajo.
+                    drawText(values[i], x, CY + R_MICRO, 'Title', ROLE.OnSurface);
+                    drawText(labels[i], x, CY - R_TOUCH, 'Caption', active);
+                });
+            }
+
+            drawActionButton(TIME_SAVE_Y, tr('GUARDAR TODO', 'SAVE ALL'), ROLE.Highlight, true);
+            drawAppFrame(tr('FECHA Y HORA', 'DATE & TIME'), tr('B: GUARDA', 'B: SAVE'), ROLE.OnSurfaceDim);
+        }
+
+        requestAnimationFrame(renderLoop);
+    </script>
+</body>
+</html>
