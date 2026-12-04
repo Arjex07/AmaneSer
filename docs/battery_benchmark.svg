@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460">
+<rect width="100%" height="100%" fill="#000000"/>
+<text x="78" y="32" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="18" font-weight="600">AmaneSer OS 2.0 — Hardware Power Telemetry (10 min · 80 MHz · Zero-Idle Radio)</text>
+<line x1="78" y1="362.0" x2="884" y2="362.0" stroke="#22293d" stroke-width="1"/>
+<text x="68" y="366.0" fill="#778899" text-anchor="end" font-family="monospace" font-size="12">3400 mV</text>
+<line x1="78" y1="290.0" x2="884" y2="290.0" stroke="#22293d" stroke-width="1"/>
+<text x="68" y="294.0" fill="#778899" text-anchor="end" font-family="monospace" font-size="12">3600 mV</text>
+<line x1="78" y1="218.0" x2="884" y2="218.0" stroke="#22293d" stroke-width="1"/>
+<text x="68" y="222.0" fill="#778899" text-anchor="end" font-family="monospace" font-size="12">3800 mV</text>
+<line x1="78" y1="146.0" x2="884" y2="146.0" stroke="#22293d" stroke-width="1"/>
+<text x="68" y="150.0" fill="#778899" text-anchor="end" font-family="monospace" font-size="12">4000 mV</text>
+<line x1="78" y1="74.0" x2="884" y2="74.0" stroke="#22293d" stroke-width="1"/>
+<text x="68" y="78.0" fill="#778899" text-anchor="end" font-family="monospace" font-size="12">4200 mV</text>
+<line x1="78.0" y1="56" x2="78.0" y2="398" stroke="#1a1f30" stroke-width="1"/>
+<text x="78.0" y="420" fill="#778899" text-anchor="middle" font-family="monospace" font-size="12">0 min</text>
+<line x1="479.5" y1="56" x2="479.5" y2="398" stroke="#1a1f30" stroke-width="1"/>
+<text x="479.5" y="420" fill="#778899" text-anchor="middle" font-family="monospace" font-size="12">5 min</text>
+<line x1="881.1" y1="56" x2="881.1" y2="398" stroke="#1a1f30" stroke-width="1"/>
+<text x="881.1" y="420" fill="#778899" text-anchor="middle" font-family="monospace" font-size="12">10 min</text>
+<rect x="78" y="56" width="806" height="342" fill="none" stroke="#4B0082" stroke-width="2"/>
+<polyline fill="none" stroke="#73C2FB" stroke-width="2.5" points="78.0,110.7 98.1,109.3 118.3,107.8 138.4,107.8 158.6,107.8 178.6,107.1 198.9,105.0 218.9,102.8 239.1,105.0 259.2,102.1 279.4,100.6 299.5,100.6 319.7,100.6 339.8,99.2 360.0,99.9 380.2,97.8 400.3,96.3 420.5,96.3 440.7,97.0 460.9,94.9 481.0,95.6 501.2,94.9 521.3,93.4 541.5,93.4 561.6,91.3 581.8,89.8 601.9,89.1 622.1,89.8 642.1,89.1 662.4,87.0 682.4,87.0 702.6,88.4 722.7,86.2 742.9,86.2 763.0,87.7 783.2,86.2 803.4,84.8 823.6,86.2 843.7,87.7 863.9,86.2 884.0,84.8"/>
+<circle cx="84" cy="442" r="5" fill="#73C2FB"/>
+<text x="96" y="446" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12">bench  (80MHz: 100% | WIFI_OFF: 100%)</text>
+</svg>

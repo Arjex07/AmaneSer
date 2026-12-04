@@ -55,10 +55,12 @@ def cmd_record(args: argparse.Namespace) -> int:
     ser.port = port
     ser.baudrate = args.baud
     ser.timeout = 1.5
-    # Avoid ESP32-S3 USB-JTAG reset on open
-    ser.dtr = False
+    # ESP32-S3 TinyUSB CDC (ARDUINO_USB_MODE=0) requires DTR=True so
+    # tud_cdc_connected() returns true; keep RTS=False to avoid reset.
+    ser.dtr = True
     ser.rts = False
     ser.open()
+    time.sleep(0.25)
 
     start_mono = time.monotonic()
     samples = 0

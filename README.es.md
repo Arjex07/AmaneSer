@@ -82,6 +82,9 @@ python3 tools/benchmark_battery.py plot bench.csv --out docs/battery_benchmark.s
 4. **Auto-reposo por quietud en `AppFlujo`:** Activa el giroscopio BMI270 (`0x0E`) únicamente dentro de `FluidBox`; si el reloj permanece 30 s inmóvil sobre el escritorio, apaga el giroscopio (`0x04`) y permite dormir la pantalla.
 5. **Cascada autónoma y caché RTC de 20 min en `AppAire`:** Prioridad 1 `SENSOR` (`KAL-MONITOR`, timeout 2.5 s) → Prioridad 2 `WEB` (**Open-Meteo** HTTPS gratuito con autodetección única de ubicación por IP y fallback configurable en el portal cautivo `192.168.4.1`) → Prioridad 3 `DEMO` offline realista. Tras recibir el JSON, guarda la marca temporal en el RTC `RX8130CE` y apaga el Wi-Fi al instante (`WIFI_OFF`).
 
+![Telemetría Energética Real de AmaneSer OS 2.0](docs/battery_benchmark.svg)
+*Telemetría real de 10 minutos capturada por USB-CDC desde el M5Stack StopWatch (`41` muestras vía `tools/benchmark_battery.py`): **CPU a `80 MHz` el 100 %**, **`WIFI_OFF` el 100 %**, **`BLE` apagado** y curva estable del PMIC (`4098 → 4170 mV`, `92 % → 99 %`).*
+
 ---
 
 ## Corona de 10 Aplicaciones (`Nexo`)

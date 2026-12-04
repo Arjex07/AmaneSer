@@ -63,6 +63,9 @@ AmaneSer OS 2.0 is engineered from the ground up around deterministic hardware p
 * **30-Second IMU Stillness Auto-Sleep (`AppFlujo`):** The BMI270 gyroscope (`0x0E`) powers up exclusively inside `AppFlujo`'s FLIP solver and automatically drops back to accelerometer-only (`0x04`) and allows screen sleep if left stationary on a desk for 30 s.
 * **20-Minute RTC Cache (`AppAire`):** Environmental data is stamped against the external `RX8130CE` RTC and Wi-Fi is immediately powered down (`WIFI_OFF`) the instant the JSON burst completes.
 
+![AmaneSer OS 2.0 Hardware Power Telemetry](docs/battery_benchmark.svg)
+*Real 10-minute USB-CDC hardware telemetry captured from the M5Stack StopWatch (`41` samples via `tools/benchmark_battery.py`): **`80 MHz` CPU 100%**, **`WIFI_OFF` 100%**, **`BLE` OFF**, steady PMIC charging curve (`4098 → 4170 mV`, `92% → 99%`).*
+
 ### 2. Lock-Free FNV-1a Tile Differential Renderer (`SystemCore::pushCanvas`)
 * Pushing a full 466×466 RGB565 sprite (`424 KB` in PSRAM) over 80 MHz QSPI DMA takes `~32 ms`, capping full-frame updates below 30 fps.
 * AmaneSer hashes the framebuffer in `34 × 34 px` (`R_DETAIL`) tiles using **32-bit FNV-1a** across aligned `uint32_t` pixel pairs (`~5 ms` sequential PSRAM scan) and flushes **only contiguous dirty tile runs** via `M5.Display.setClipRect()`.
