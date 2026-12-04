@@ -1,229 +1,305 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" class="dark scroll-smooth">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AmaneSer OS 2.0 — M5Stack StopWatch (ESP32-S3)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Jost', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            amoled: '#000000',
+            obsidian: '#090B10',
+            panel: '#121624',
+            structure: '#4B0082',
+            muted: '#778899',
+            alba: '#FFD700',
+            dawn: '#AD2004',
+            celeste: '#73C2FB',
+            indigoSoft: '#73C2FB',
+            ble: '#1DB954',
+            ember: '#F20000',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    :root {
-      --surface: #000000;
-      --raised: #121624;
-      --structure: #4B0082;
-      --on-surface: #FFFFFF;
-      --dim: #778899;
-      --accent: #73C2FB;
-      --highlight: #FFD700;
-      --success: #1DB954;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      background: var(--surface);
-      color: var(--on-surface);
-      font-family: 'Jost', system-ui, -apple-system, sans-serif;
-      line-height: 1.55;
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: 'Jost', system-ui, sans-serif;
+      overflow-x: hidden;
     }
-    header {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 44px 24px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      border-bottom: 1px solid rgba(75, 0, 130, 0.55);
+
+    .dawn-glow {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(75, 0, 130, 0.34) 0%, rgba(115, 194, 251, 0.08) 38%, rgba(0, 0, 0, 0) 70%),
+        radial-gradient(circle at 82% 18%, rgba(255, 215, 0, 0.07) 0%, rgba(0, 0, 0, 0) 45%);
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 2.2rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-    }
-    .brand h1 span { color: var(--highlight); }
-    .brand p {
-      margin: 6px 0 0;
-      color: var(--dim);
-      font-size: 1.05rem;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      background: transparent;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-    .btn-primary {
-      background: var(--highlight);
-      color: #000000;
-      border-color: var(--highlight);
-    }
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 34px 24px 68px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      margin-bottom: 34px;
-    }
-    .card {
-      background: var(--raised);
-      border: 1px solid rgba(75, 0, 130, 0.7);
-      border-radius: 18px;
-      padding: 20px 22px;
-    }
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.1rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .card p {
-      margin: 0;
-      color: #c8d3df;
-      font-size: 0.95rem;
-    }
-    .flash-banner {
-      background: linear-gradient(135deg, rgba(75,0,130,0.28), rgba(18,22,36,0.95));
-      border: 1px solid var(--structure);
-      border-radius: 22px;
-      padding: 24px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 34px;
-    }
-    .flash-banner h2 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      color: var(--highlight);
-      font-weight: 500;
-    }
-    .flash-banner p {
-      margin: 0;
-      color: #c8d3df;
-      font-size: 0.95rem;
-    }
-    .sim-shell {
-      background: var(--raised);
-      border: 1px solid var(--structure);
-      border-radius: 24px;
-      overflow: hidden;
-    }
-    .sim-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid rgba(75, 0, 130, 0.5);
-    }
-    .sim-bar span {
-      color: var(--accent);
-      font-weight: 500;
-      letter-spacing: 0.04em;
-    }
-    iframe {
+
+    iframe#simFrame {
       width: 100%;
       height: 820px;
       border: 0;
       display: block;
       background: #000000;
     }
-    footer {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px;
-      border-top: 1px solid rgba(75, 0, 130, 0.45);
-      color: var(--dim);
-      font-size: 0.9rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>AmaneSer <span>OS 2.0</span></h1>
-      <p>Autonomous Golden-Ratio Smartwatch OS for M5Stack StopWatch (ESP32-S3 · 466×466 AMOLED)</p>
-    </div>
-    <div class="actions">
-      <esp-web-install-button manifest="manifest.json">
-        <button slot="activate" class="btn btn-primary">⚡ Flash StopWatch via USB (WebSerial)</button>
-      </esp-web-install-button>
-      <a class="btn" href="infografia.html?lang=en">Interactive Infographic</a>
-      <a class="btn" href="simulator.html" target="_blank" rel="noopener">Open Fullscreen Simulator</a>
+<body class="min-h-screen antialiased selection:bg-alba/30 selection:text-alba">
+  <!-- Barra superior unificada con infografia.html -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-alba shadow-[0_0_10px_#FFD700]"></span>
+        <span class="font-semibold tracking-wide text-sm sm:text-base text-white">Amane<span class="text-alba">Ser</span> <span class="text-zinc-400 font-mono text-xs">OS 2.0</span></span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="infografia.html" id="navInfo" class="px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-alba/60 text-xs font-medium text-zinc-200 transition" data-i18n="navInfo">Infografía</a>
+        <a href="simulator.html" id="navSim" target="_blank" rel="noopener" class="hidden sm:inline-flex px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-celeste/60 text-xs font-medium text-zinc-200 transition" data-i18n="navSim">Simulador</a>
+        <button id="langToggle" type="button" class="px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-alba/60 text-xs font-mono text-zinc-200 transition flex items-center gap-1.5" aria-label="Cambiar idioma">
+          <span class="text-alba">🌐</span>
+          <span id="langLabel">ES → EN</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="flash-banner">
-      <div>
-        <h2>1-Click Browser Firmware Installer</h2>
-        <p>Connect your M5Stack StopWatch (C152) via USB-C in Chrome or Edge and install AmaneSer OS 2.0 directly—no PlatformIO or IDE required.</p>
-      </div>
-      <esp-web-install-button manifest="manifest.json">
-        <button slot="activate" class="btn btn-primary">Install AmaneSer OS 2.0</button>
-      </esp-web-install-button>
-    </section>
+  <main class="dawn-glow">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
 
-    <section class="grid">
-      <div class="card">
-        <h3>Zero-Idle Radio &amp; 80/240 MHz</h3>
-        <p>Wi-Fi stays OFF by default (0 mA), scaling CPU to 80 MHz when idle. NimBLE HID lives strictly inside Estela, and Aire caches Open-Meteo / KAL-MONITOR for 20 min via RX8130CE RTC.</p>
-      </div>
-      <div class="card">
-        <h3>FNV-1a Tile Differential Renderer</h3>
-        <p>Hashes 34×34 px tiles across the 424 KB PSRAM framebuffer and flushes only dirty QSPI spans, cutting bus traffic to zero on static frames.</p>
-      </div>
-      <div class="card">
-        <h3>Compile-Time Golden Ratio</h3>
-        <p>Every radius, stroke, and native Jost font size is derived from Fibonacci/φ constants validated by C++ <code>static_assert</code> and automated WCAG/layout verifiers.</p>
-      </div>
-      <div class="card">
-        <h3>10 Autonomous Crown Apps</h3>
-        <p>Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker + Talk Timer), Flujo (FLIP FluidBox + Watercolor), Ruleta (2–12 tactile wheel), Nadir, Aire (3-tier cascade), and Sistema.</p>
-      </div>
-    </section>
+      <!-- ========================================================= -->
+      <!-- 1. PORTADA + INSTALADOR WEB 1-CLIC (ESP WEB TOOLS)        -->
+      <!-- ========================================================= -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-alba/30 bg-alba/10 text-alba text-xs font-mono tracking-wider uppercase">
+            <span>M5Stack StopWatch (C152)</span>
+            <span class="text-white/30">•</span>
+            <span>ESP32-S3</span>
+            <span class="text-white/30">•</span>
+            <span>AMOLED 466×466</span>
+          </div>
 
-    <section class="sim-shell">
-      <div class="sim-bar">
-        <span>INTERACTIVE LIVE SIMULATOR — 10-APP CROWN (466×466)</span>
-        <a class="btn" style="padding:6px 14px;font-size:0.85rem" href="simulator.html" target="_blank" rel="noopener">Pop out ↗</a>
-      </div>
-      <iframe src="simulator.html?lang=en" title="AmaneSer OS 2.0 Interactive Simulator"></iframe>
-    </section>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Amane<span class="text-alba">Ser</span> <span class="font-light text-zinc-400">OS 2.0</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-zinc-300 font-light leading-relaxed max-w-2xl" data-i18n="heroSub">
+            Sistema operativo autónomo en proporción áurea (<span class="font-mono text-alba">φ</span>) para M5Stack StopWatch. Sin teléfono, sin proxy en el PC y con radio <span class="text-white font-medium">0 mA</span> en reposo.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <esp-web-install-button manifest="manifest.json">
+              <button slot="activate" class="px-5 py-2.5 rounded-full bg-alba text-black text-sm font-semibold hover:brightness-110 transition shadow-[0_0_25px_rgba(255,215,0,0.28)] cursor-pointer" data-i18n="btnFlashHero">
+                ⚡ Instalar por USB-C (WebSerial)
+              </button>
+            </esp-web-install-button>
+            <a href="infografia.html" id="ctaInfo" class="px-4 py-2.5 rounded-full border border-white/15 bg-panel hover:border-alba/60 text-sm font-medium text-zinc-200 transition" data-i18n="btnInfoHero">
+              Ver Infografía Interactiva
+            </a>
+            <a href="simulator.html" id="ctaSim" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full border border-celeste/40 bg-celeste/10 hover:bg-celeste/20 text-sm font-medium text-celeste transition" data-i18n="btnSimHero">
+              Abrir Simulador ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Tarjeta de instalación rápida -->
+        <div class="lg:col-span-5 rounded-3xl bg-panel border border-alba/25 p-6 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="flashEyebrow">ESP Web Tools · 1-Clic</span>
+            <span class="px-2 py-0.5 rounded-md bg-ble/15 border border-ble/30 text-[11px] font-mono text-ble">v2.0.0</span>
+          </div>
+          <h2 class="text-xl font-bold text-white" data-i18n="flashTitle">Instalador directo desde el navegador</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="flashDesc">
+            Conecta tu M5Stack StopWatch (C152) por USB-C en <span class="text-zinc-200">Chrome</span> o <span class="text-zinc-200">Edge</span> y flashea el firmware completo sin instalar PlatformIO ni compilar código.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-white/10">
+            <span class="text-[11px] font-mono text-zinc-500">ESP32-S3 · 4 binarios · manifest.json</span>
+            <esp-web-install-button manifest="manifest.json">
+              <button slot="activate" class="px-4 py-2 rounded-full border border-alba/50 bg-alba/15 hover:bg-alba/25 text-xs font-semibold text-alba transition cursor-pointer" data-i18n="btnFlashCard">
+                Instalar AmaneSer OS 2.0
+              </button>
+            </esp-web-install-button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. PILARES DE INGENIERÍA (MISMA ESTÉTICA QUE INFOGRAFÍA)  -->
+      <!-- ========================================================= -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-panel border border-white/10 p-5 space-y-2">
+          <div class="text-xs font-mono text-ble uppercase tracking-wider" data-i18n="c1Tag">0 mA · Energía</div>
+          <h3 class="text-base font-bold text-white" data-i18n="c1Title">Zero-Idle Radio &amp; 80/240 MHz</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="c1Desc">
+            Wi-Fi apagado por defecto y CPU a 80 MHz en reposo. NimBLE vive solo dentro de Estela y Aire cachea 20 min en RTC RX8130CE.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-panel border border-white/10 p-5 space-y-2">
+          <div class="text-xs font-mono text-indigoSoft uppercase tracking-wider" data-i18n="c2Tag">AMOLED · #000000</div>
+          <h3 class="text-base font-bold text-white" data-i18n="c2Title">Motor Diferencial FNV-1a</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="c2Desc">
+            Hashea teselas de 34×34 px en PSRAM y envía por QSPI solo las regiones modificadas, logrando 0 bytes en frames estáticos.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-panel border border-white/10 p-5 space-y-2">
+          <div class="text-xs font-mono text-alba uppercase tracking-wider" data-i18n="c3Tag">φ · 70 / 70 QA</div>
+          <h3 class="text-base font-bold text-white" data-i18n="c3Title">Proporción Áurea Verificada</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="c3Desc">
+            Radios, trazos y tipografía Jost bloqueados con static_assert y auditados automáticamente en contraste WCAG y 70 pantallas ES/EN.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-panel border border-white/10 p-5 space-y-2">
+          <div class="text-xs font-mono text-celeste uppercase tracking-wider" data-i18n="c4Tag">NEXO · 36°</div>
+          <h3 class="text-base font-bold text-white" data-i18n="c4Title">10 Apps Autónomas</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="c4Desc">
+            Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker), Flujo (420 partículas FLIP), Ruleta, Nadir, Aire (cascada 3 niveles) y Sistema.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. SIMULADOR INTERACTIVO EN VIVO                          -->
+      <!-- ========================================================= -->
+      <section class="rounded-3xl bg-obsidian border border-white/10 overflow-hidden shadow-[0_25px_65px_rgba(0,0,0,0.85)]">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10 bg-panel/80">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-celeste shadow-[0_0_8px_#73C2FB]"></span>
+            <span class="text-xs font-mono uppercase tracking-wider text-zinc-200" data-i18n="simBarTitle">Simulador Interactivo en Vivo — Corona de 10 Apps (466×466)</span>
+          </div>
+          <a id="popSim" href="simulator.html" target="_blank" rel="noopener" class="px-3 py-1 rounded-full border border-celeste/40 bg-celeste/10 hover:bg-celeste/20 text-xs font-mono text-celeste transition" data-i18n="simPop">
+            Pantalla completa ↗
+          </a>
+        </div>
+        <iframe id="simFrame" src="simulator.html" title="AmaneSer OS 2.0 Interactive Simulator"></iframe>
+      </section>
+
+      <!-- Pie unificado -->
+      <footer class="pt-6 pb-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div>
+          <span class="text-zinc-300 font-semibold">AmaneSer OS 2.0</span> · <span data-i18n="footerLeft">M5Stack StopWatch (C152) · Cero dependencia de PC</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+          <a href="https://github.com/Arjex07/AmaneSer" target="_blank" rel="noopener" class="text-alba hover:underline">GitHub</a>
+          <span class="text-white/20">·</span>
+          <span>Credits: <a href="https://github.com/3110/M5WatchClicker" target="_blank" rel="noopener" class="text-celeste hover:underline">M5WatchClicker</a> &amp; <a href="https://github.com/omiya-bonsai/STOPWATCH-FluidBox" target="_blank" rel="noopener" class="text-celeste hover:underline">STOPWATCH-FluidBox</a></span>
+        </div>
+      </footer>
+
+    </div>
   </main>
 
-  <footer>
-    <span>Built for M5Stack StopWatch (C152) · Zero PC-proxy dependency</span>
-    <span>Inspiration credits: <a href="https://github.com/3110/M5WatchClicker" target="_blank" rel="noopener">M5WatchClicker</a> &amp; <a href="https://github.com/omiya-bonsai/STOPWATCH-FluidBox" target="_blank" rel="noopener">STOPWATCH-FluidBox</a></span>
-  </footer>
+  <script>
+    const I18N = {
+      es: {
+        navInfo: 'Infografía',
+        navSim: 'Simulador',
+        heroSub: 'Sistema operativo autónomo en proporción áurea (<span class="font-mono text-alba">φ</span>) para M5Stack StopWatch. Sin teléfono, sin proxy en el PC y con radio <span class="text-white font-medium">0 mA</span> en reposo.',
+        btnFlashHero: '⚡ Instalar por USB-C (WebSerial)',
+        btnInfoHero: 'Ver Infografía Interactiva',
+        btnSimHero: 'Abrir Simulador ↗',
+        flashEyebrow: 'ESP Web Tools · 1-Clic',
+        flashTitle: 'Instalador directo desde el navegador',
+        flashDesc: 'Conecta tu M5Stack StopWatch (C152) por USB-C en <span class="text-zinc-200">Chrome</span> o <span class="text-zinc-200">Edge</span> y flashea el firmware completo sin instalar PlatformIO ni compilar código.',
+        btnFlashCard: 'Instalar AmaneSer OS 2.0',
+        c1Tag: '0 mA · Energía',
+        c1Title: 'Zero-Idle Radio &amp; 80/240 MHz',
+        c1Desc: 'Wi-Fi apagado por defecto y CPU a 80 MHz en reposo. NimBLE vive solo dentro de Estela y Aire cachea 20 min en RTC RX8130CE.',
+        c2Tag: 'AMOLED · #000000',
+        c2Title: 'Motor Diferencial FNV-1a',
+        c2Desc: 'Hashea teselas de 34×34 px en PSRAM y envía por QSPI solo las regiones modificadas, logrando 0 bytes en frames estáticos.',
+        c3Tag: 'φ · 70 / 70 QA',
+        c3Title: 'Proporción Áurea Verificada',
+        c3Desc: 'Radios, trazos y tipografía Jost bloqueados con static_assert y auditados automáticamente en contraste WCAG y 70 pantallas ES/EN.',
+        c4Tag: 'NEXO · 36°',
+        c4Title: '10 Apps Autónomas',
+        c4Desc: 'Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker), Flujo (420 partículas FLIP), Ruleta, Nadir, Aire (cascada 3 niveles) y Sistema.',
+        simBarTitle: 'Simulador Interactivo en Vivo — Corona de 10 Apps (466×466)',
+        simPop: 'Pantalla completa ↗',
+        footerLeft: 'M5Stack StopWatch (C152) · Cero dependencia de PC',
+      },
+      en: {
+        navInfo: 'Infographic',
+        navSim: 'Simulator',
+        heroSub: 'Autonomous Golden-Ratio (<span class="font-mono text-alba">φ</span>) operating system for M5Stack StopWatch. Zero phone dependency, zero PC proxy, and <span class="text-white font-medium">0 mA</span> idle radio.',
+        btnFlashHero: '⚡ Flash via USB-C (WebSerial)',
+        btnInfoHero: 'View Interactive Infographic',
+        btnSimHero: 'Open Simulator ↗',
+        flashEyebrow: 'ESP Web Tools · 1-Click',
+        flashTitle: '1-Click Browser Firmware Installer',
+        flashDesc: 'Connect your M5Stack StopWatch (C152) via USB-C in <span class="text-zinc-200">Chrome</span> or <span class="text-zinc-200">Edge</span> and install AmaneSer OS 2.0 directly—no PlatformIO or IDE required.',
+        btnFlashCard: 'Install AmaneSer OS 2.0',
+        c1Tag: '0 mA · Power',
+        c1Title: 'Zero-Idle Radio &amp; 80/240 MHz',
+        c1Desc: 'Wi-Fi stays OFF by default with 80 MHz idle CPU. NimBLE HID lives strictly inside Estela, and Aire caches 20 min via RX8130CE RTC.',
+        c2Tag: 'AMOLED · #000000',
+        c2Title: 'FNV-1a Differential Renderer',
+        c2Desc: 'Hashes 34×34 px tiles across PSRAM and flushes only dirty QSPI spans, cutting bus traffic to zero bytes on static frames.',
+        c3Tag: 'φ · 70 / 70 QA',
+        c3Title: 'Compile-Time Golden Ratio',
+        c3Desc: 'Radii, strokes, and native Jost font roles locked by C++ static_assert and verified across WCAG contrast and 70 ES/EN screens.',
+        c4Tag: 'NEXO · 36°',
+        c4Title: '10 Autonomous Crown Apps',
+        c4Desc: 'Alba, Órbita, Meditar, Respirar, Estela (BLE Clicker), Flujo (420-particle FLIP), Ruleta, Nadir, Aire (3-tier cascade), and Sistema.',
+        simBarTitle: 'Interactive Live Simulator — 10-App Crown (466×466)',
+        simPop: 'Fullscreen ↗',
+        footerLeft: 'M5Stack StopWatch (C152) · Zero PC-proxy dependency',
+      },
+    };
+
+    let currentLang = 'es';
+
+    function applyLanguage() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('langLabel').textContent = currentLang === 'es' ? 'ES → EN' : 'EN → ES';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      const qs = currentLang === 'en' ? '?lang=en' : '?lang=es';
+      document.getElementById('navInfo').href = 'infografia.html' + qs;
+      document.getElementById('ctaInfo').href = 'infografia.html' + qs;
+      document.getElementById('navSim').href = 'simulator.html' + qs;
+      document.getElementById('ctaSim').href = 'simulator.html' + qs;
+      document.getElementById('popSim').href = 'simulator.html' + qs;
+      const frame = document.getElementById('simFrame');
+      const targetSrc = 'simulator.html' + qs;
+      if (!frame.src.endsWith(targetSrc)) frame.src = targetSrc;
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      applyLanguage();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get('lang');
+      if (urlLang === 'en' || urlLang === 'es') {
+        currentLang = urlLang;
+      } else if (navigator.language && navigator.language.toLowerCase().startsWith('en')) {
+        currentLang = 'en';
+      }
+      applyLanguage();
+    });
+  </script>
 </body>
 </html>

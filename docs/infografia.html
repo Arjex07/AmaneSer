@@ -6,29 +6,31 @@
   <title>AmaneSer OS 2.0 — Infografía Oficial</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tipografía Inter + JetBrains Mono -->
+  <!-- Tipografía Jost (oficial AmaneSerUI.h) + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Jost', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
             amoled: '#000000',
-            obsidian: '#0A0B0E',
-            panel: '#111318',
-            alba: '#F5C26B',
-            dawn: '#E29A3B',
-            celeste: '#5EC2F2',
-            indigoSoft: '#8B95F6',
-            ble: '#34D399',
-            ember: '#F87171',
+            obsidian: '#090B10',
+            panel: '#121624',
+            structure: '#4B0082',
+            muted: '#778899',
+            alba: '#FFD700',
+            dawn: '#AD2004',
+            celeste: '#73C2FB',
+            indigoSoft: '#73C2FB',
+            ble: '#1DB954',
+            ember: '#F20000',
           },
         },
       },
@@ -36,25 +38,27 @@
   </script>
 
   <style>
-    /* Estilos base AMOLED negro puro y micro-animaciones serenas */
+    /* Estilos base AMOLED negro puro (paleta oficial AmaneSerUI.h) */
     body {
       background-color: #000000;
-      color: #F4F4F5;
-      font-family: 'Inter', system-ui, sans-serif;
+      color: #FFFFFF;
+      font-family: 'Jost', system-ui, sans-serif;
       overflow-x: hidden;
     }
 
     .dawn-glow {
-      background: radial-gradient(circle at 50% 0%, rgba(245, 194, 107, 0.14) 0%, rgba(94, 194, 242, 0.05) 38%, rgba(0, 0, 0, 0) 70%);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(75, 0, 130, 0.34) 0%, rgba(115, 194, 251, 0.08) 38%, rgba(0, 0, 0, 0) 70%),
+        radial-gradient(circle at 82% 18%, rgba(255, 215, 0, 0.07) 0%, rgba(0, 0, 0, 0) 45%);
     }
 
     .watch-bezel {
       box-shadow:
         0 0 0 2px rgba(255, 255, 255, 0.08),
-        0 0 0 8px #0D0E12,
-        0 0 0 10px rgba(245, 194, 107, 0.18),
-        0 25px 65px rgba(0, 0, 0, 0.9),
-        0 0 60px rgba(245, 194, 107, 0.08);
+        0 0 0 8px #090B10,
+        0 0 0 10px rgba(75, 0, 130, 0.45),
+        0 25px 65px rgba(0, 0, 0, 0.92),
+        0 0 60px rgba(75, 0, 130, 0.35);
     }
 
     .crown-node {
@@ -63,7 +67,7 @@
     }
 
     .crown-node:hover {
-      filter: drop-shadow(0 0 8px rgba(245, 194, 107, 0.7));
+      filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
     }
 
     .app-card {
@@ -75,9 +79,9 @@
     }
 
     .app-card.active-card {
-      border-color: rgba(245, 194, 107, 0.65);
-      background-color: rgba(245, 194, 107, 0.06);
-      box-shadow: 0 0 24px rgba(245, 194, 107, 0.08);
+      border-color: rgba(255, 215, 0, 0.65);
+      background-color: rgba(255, 215, 0, 0.06);
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.08);
     }
 
     @keyframes pulseSlow {
@@ -110,7 +114,7 @@
   <header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-md no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-alba shadow-[0_0_10px_#F5C26B]"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-alba shadow-[0_0_10px_#FFD700]"></span>
         <span class="font-semibold tracking-wide text-sm sm:text-base text-white">Amane<span class="text-alba">Ser</span> <span class="text-zinc-400 font-mono text-xs">OS 2.0</span></span>
       </div>
       <div class="flex items-center gap-2">
@@ -190,8 +194,8 @@
               <svg id="nexoCrownSvg" viewBox="0 0 466 466" class="w-full h-full select-none" role="img" aria-label="Corona circular NEXO con 10 aplicaciones">
                 <defs>
                   <radialGradient id="albaBg" cx="50%" cy="35%" r="60%">
-                    <stop offset="0%" stop-color="#F5C26B" stop-opacity="0.22" />
-                    <stop offset="55%" stop-color="#E29A3B" stop-opacity="0.06" />
+                    <stop offset="0%" stop-color="#FFD700" stop-opacity="0.18" />
+                    <stop offset="48%" stop-color="#AD2004" stop-opacity="0.10" />
                     <stop offset="100%" stop-color="#000000" stop-opacity="0" />
                   </radialGradient>
                 </defs>
@@ -200,17 +204,17 @@
                 <circle cx="233" cy="233" r="228" fill="url(#albaBg)" />
 
                 <!-- Anillos geométricos áureos (R_CROWN=178, R_HERO=144, R_INNER=89) -->
-                <circle cx="233" cy="233" r="218" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-                <circle cx="233" cy="233" r="176" fill="none" stroke="rgba(245,194,107,0.16)" stroke-width="1" stroke-dasharray="3 6" />
-                <circle cx="233" cy="233" r="118" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                <circle cx="233" cy="233" r="218" fill="none" stroke="rgba(75,0,130,0.45)" stroke-width="1.5" />
+                <circle cx="233" cy="233" r="176" fill="none" stroke="rgba(115,194,251,0.22)" stroke-width="1" stroke-dasharray="3 6" />
+                <circle cx="233" cy="233" r="118" fill="none" stroke="rgba(75,0,130,0.35)" stroke-width="1" />
 
                 <!-- Contenido dinámico del centro (app seleccionada) -->
                 <g id="watchCenter">
-                  <text id="centerTag" x="233" y="168" text-anchor="middle" fill="#F5C26B" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2.5">01 · NEXO</text>
-                  <text id="centerName" x="233" y="212" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="34" letter-spacing="1.5">ALBA</text>
-                  <text id="centerMetric" x="233" y="246" text-anchor="middle" fill="#5EC2F2" font-family="JetBrains Mono, monospace" font-size="14">07:10 · φ 1.618</text>
-                  <text id="centerShort1" x="233" y="274" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Reloj de sol · Halcón horario</text>
-                  <text id="centerShort2" x="233" y="293" text-anchor="middle" fill="#71717A" font-family="Inter, sans-serif" font-size="11">Alarma Fibonacci · Modo Noche</text>
+                  <text id="centerTag" x="233" y="168" text-anchor="middle" fill="#FFD700" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2.5">01 · NEXO</text>
+                  <text id="centerName" x="233" y="212" text-anchor="middle" fill="#FFFFFF" font-family="Jost, sans-serif" font-weight="600" font-size="34" letter-spacing="1.5">ALBA</text>
+                  <text id="centerMetric" x="233" y="246" text-anchor="middle" fill="#73C2FB" font-family="JetBrains Mono, monospace" font-size="14">07:10 · φ 1.618</text>
+                  <text id="centerShort1" x="233" y="274" text-anchor="middle" fill="#778899" font-family="Jost, sans-serif" font-size="12.5">Reloj de sol · Halcón horario</text>
+                  <text id="centerShort2" x="233" y="293" text-anchor="middle" fill="#778899" font-family="Jost, sans-serif" font-size="11.5">Alarma Fibonacci · Modo Noche</text>
                 </g>
 
                 <!-- Contenedor donde JS inserta los 10 nodos a 36° -->
@@ -453,7 +457,7 @@
         id: 'alba',
         num: '01',
         name: 'ALBA',
-        color: '#F5C26B',
+        color: '#FFD700',
         metric: '07:10 · φ 1.618',
         es: {
           role: 'Carátula del Amanecer',
@@ -472,7 +476,7 @@
         id: 'orbita',
         num: '02',
         name: 'ORBITA',
-        color: '#5EC2F2',
+        color: '#73C2FB',
         metric: '25 / 5 / 20 MIN',
         es: {
           role: 'Pomodoro Autónomo',
@@ -491,7 +495,7 @@
         id: 'meditar',
         num: '03',
         name: 'MEDITAR',
-        color: '#8B95F6',
+        color: '#73C2FB',
         metric: '5 · 20 · 40 MIN',
         es: {
           role: 'Silencio y Eclipse',
@@ -510,7 +514,7 @@
         id: 'respirar',
         num: '04',
         name: 'RESPIRAR',
-        color: '#34D399',
+        color: '#1DB954',
         metric: '8 CICLOS · 1:4:2',
         es: {
           role: 'Respiración Guiada',
@@ -529,7 +533,7 @@
         id: 'estela',
         num: '05',
         name: 'ESTELA',
-        color: '#34D399',
+        color: '#1DB954',
         metric: 'BLE HID · < 20M >',
         bleActive: true,
         es: {
@@ -549,7 +553,7 @@
         id: 'flujo',
         num: '06',
         name: 'FLUJO',
-        color: '#38BDF8',
+        color: '#73C2FB',
         metric: '420 PART · FLIP',
         es: {
           role: 'Fluidos + Acuarela',
@@ -568,7 +572,7 @@
         id: 'ruleta',
         num: '07',
         name: 'RULETA',
-        color: '#FBBF24',
+        color: '#FFD700',
         metric: '2–12 · SÍ / NO',
         es: {
           role: 'Decisor Táctil',
@@ -587,7 +591,7 @@
         id: 'nadir',
         num: '08',
         name: 'NADIR',
-        color: '#F87171',
+        color: '#FFD700',
         metric: '±0.75° · 2 EJES',
         es: {
           role: 'Nivel de Burbuja',
@@ -606,7 +610,7 @@
         id: 'aire',
         num: '09',
         name: 'AIRE',
-        color: '#60A5FA',
+        color: '#73C2FB',
         metric: 'SENSOR→WEB→DEMO',
         es: {
           role: 'Monitor Ambiental',
@@ -625,7 +629,7 @@
         id: 'sistema',
         num: '10',
         name: 'SISTEMA',
-        color: '#A1A1AA',
+        color: '#778899',
         metric: '8 AJUSTES · NVS',
         es: {
           role: 'Taller Silencioso',
@@ -836,7 +840,7 @@
         circle.setAttribute('cx', x);
         circle.setAttribute('cy', y);
         circle.setAttribute('r', isActive ? '20' : '17');
-        circle.setAttribute('fill', isActive ? '#14161D' : '#0A0B0E');
+        circle.setAttribute('fill', isActive ? '#121624' : '#090B10');
         circle.setAttribute('stroke', isActive ? app.color : 'rgba(255,255,255,0.22)');
         circle.setAttribute('stroke-width', isActive ? '2.2' : '1.2');
         g.appendChild(circle);
@@ -900,7 +904,7 @@
       if (app.bleActive) {
         ledWrap.classList.remove('opacity-30');
         ledWrap.classList.add('opacity-100');
-        ledDot.className = 'w-2 h-2 rounded-full bg-ble shadow-[0_0_10px_#34D399] transition-all duration-300';
+        ledDot.className = 'w-2 h-2 rounded-full bg-ble shadow-[0_0_10px_#1DB954] transition-all duration-300';
         ledText.textContent = 'BLE ON';
         ledText.className = 'text-[9px] font-mono uppercase tracking-widest text-ble';
       } else {
