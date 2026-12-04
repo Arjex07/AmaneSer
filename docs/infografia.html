@@ -364,43 +364,57 @@
           </div>
         </div>
 
-        <!-- Columna 2: Detalles simbólicos y sensoriales -->
-        <div class="lg:col-span-5 rounded-3xl bg-panel border border-alba/20 p-6 sm:p-7 flex flex-col justify-between space-y-6">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="secDesignEyebrow">Lenguaje simbólico y sensorial</span>
-            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1" data-i18n="secDesignTitle">Detalles que convierten código en calma</h3>
+        <!-- Columna 2: Detalles simbólicos y sensoriales + Ecosistema KAL-MONITOR -->
+        <div class="lg:col-span-5 rounded-3xl bg-panel border border-alba/20 p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="secDesignEyebrow">Lenguaje simbólico y sensorial</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mt-1" data-i18n="secDesignTitle">Detalles que convierten código en calma</h3>
+            </div>
+
+            <ul class="space-y-4">
+              <li class="flex gap-3.5 items-start">
+                <div class="w-9 h-9 rounded-xl bg-alba/15 border border-alba/30 flex items-center justify-center shrink-0 font-mono text-alba font-bold">φ</div>
+                <div>
+                  <h4 class="text-sm font-semibold text-white" data-i18n="d1Title">Proporción Áurea (1.618)</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d1Desc">Geometría radial verificada con static_assert: lectura sin fatiga visual ni saturación.</p>
+                </div>
+              </li>
+              <li class="flex gap-3.5 items-start">
+                <div class="w-9 h-9 rounded-xl bg-dawn/25 border border-alba/30 flex items-center justify-center shrink-0 text-alba">☀</div>
+                <div>
+                  <h4 class="text-sm font-semibold text-white" data-i18n="d2Title">Reloj de Sol y Halcón Horario</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d2Desc">Muestra el arco real de luz del día; cada hora en punto un halcón cruza el cielo dorado en lugar de un pitido intrusivo.</p>
+                </div>
+              </li>
+              <li class="flex gap-3.5 items-start">
+                <div class="w-9 h-9 rounded-xl bg-celeste/15 border border-celeste/30 flex items-center justify-center shrink-0 text-celeste">〰</div>
+                <div>
+                  <h4 class="text-sm font-semibold text-white" data-i18n="d3Title">Melodías Fibonacci y Háptica Orgánica</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d3Desc">Despertar amable en proporción Fibonacci y patrones táctiles reconocibles: LATIDO, CUENCO y trinquete mecánico.</p>
+                </div>
+              </li>
+              <li class="flex gap-3.5 items-start">
+                <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center shrink-0 font-mono text-[10px] text-zinc-300">#000</div>
+                <div>
+                  <h4 class="text-sm font-semibold text-white" data-i18n="d4Title">Negro Puro AMOLED y Silencio Nocturno</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d4Desc">Píxeles físicamente apagados que hacen flotar la interfaz sobre el cristal sin contaminar la oscuridad del dormitorio.</p>
+                </div>
+              </li>
+            </ul>
           </div>
 
-          <ul class="space-y-4">
-            <li class="flex gap-3.5 items-start">
-              <div class="w-9 h-9 rounded-xl bg-alba/15 border border-alba/30 flex items-center justify-center shrink-0 font-mono text-alba font-bold">φ</div>
-              <div>
-                <h4 class="text-sm font-semibold text-white" data-i18n="d1Title">Proporción Áurea (1.618)</h4>
-                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d1Desc">Geometría radial verificada con static_assert: lectura sin fatiga visual ni saturación.</p>
-              </div>
-            </li>
-            <li class="flex gap-3.5 items-start">
-              <div class="w-9 h-9 rounded-xl bg-dawn/15 border border-dawn/30 flex items-center justify-center shrink-0 text-alba">☀</div>
-              <div>
-                <h4 class="text-sm font-semibold text-white" data-i18n="d2Title">Reloj de Sol y Halcón Horario</h4>
-                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d2Desc">Muestra el arco real de luz del día; cada hora en punto un halcón cruza el cielo dorado en lugar de un pitido intrusivo.</p>
-              </div>
-            </li>
-            <li class="flex gap-3.5 items-start">
-              <div class="w-9 h-9 rounded-xl bg-celeste/15 border border-celeste/30 flex items-center justify-center shrink-0 text-celeste">〰</div>
-              <div>
-                <h4 class="text-sm font-semibold text-white" data-i18n="d3Title">Melodías Fibonacci y Háptica Orgánica</h4>
-                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d3Desc">Despertar amable en proporción Fibonacci y patrones táctiles reconocibles: LATIDO, CUENCO y trinquete mecánico.</p>
-              </div>
-            </li>
-            <li class="flex gap-3.5 items-start">
-              <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center shrink-0 font-mono text-[10px] text-zinc-300">#000</div>
-              <div>
-                <h4 class="text-sm font-semibold text-white" data-i18n="d4Title">Negro Puro AMOLED y Silencio Nocturno</h4>
-                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d4Desc">Píxeles físicamente apagados que hacen flotar la interfaz sobre el cristal sin contaminar la oscuridad del dormitorio.</p>
-              </div>
-            </li>
-          </ul>
+          <!-- Bloque Ecosistema M5Stack: KAL-MONITOR -->
+          <div class="rounded-2xl bg-black/70 border border-ble/35 p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-widest text-ble" data-i18n="kalEyebrow">Ecosistema M5Stack · Estación Local</span>
+              <span class="px-2 py-0.5 rounded-md bg-ble/15 border border-ble/30 text-[10px] font-mono text-ble">Cardputer + BME688</span>
+            </div>
+            <h4 class="text-sm sm:text-base font-bold text-white" data-i18n="kalTitle">KAL-MONITOR V17 (Fuente 01 de AIRE)</h4>
+            <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="kalDesc">
+              Otra app propia que conecta un sensor <span class="text-zinc-200 font-medium">Bosch BME688 (M5Stack ENV PRO)</span> a un <span class="text-zinc-200 font-medium">M5Stack Cardputer</span>, transformándolo en una estación autónoma de microclima y calidad del aire (IAQ, eCO₂, b-VOC, riesgo de moho y fugas de gas) que alimenta a <span class="font-mono text-celeste">AIRE</span> vía <span class="font-mono text-alba">/api/live</span> sin depender de la nube.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -727,6 +741,9 @@
         d3Desc: 'Despertar amable en proporción Fibonacci y patrones táctiles reconocibles: LATIDO, CUENCO y trinquete mecánico.',
         d4Title: 'Negro Puro AMOLED y Silencio Nocturno',
         d4Desc: 'Píxeles físicamente apagados que hacen flotar la interfaz sobre el cristal sin contaminar la oscuridad del dormitorio.',
+        kalEyebrow: 'Ecosistema M5Stack · Estación Local',
+        kalTitle: 'KAL-MONITOR V17 (Fuente 01 de AIRE)',
+        kalDesc: 'Otra app propia que conecta un sensor <span class="text-zinc-200 font-medium">Bosch BME688 (M5Stack ENV PRO)</span> a un <span class="text-zinc-200 font-medium">M5Stack Cardputer</span>, transformándolo en una estación autónoma de microclima y calidad del aire (IAQ, eCO₂, b-VOC, riesgo de moho y fugas de gas) que alimenta a <span class="font-mono text-celeste">AIRE</span> vía <span class="font-mono text-alba">/api/live</span> sin depender de la nube.',
         hwEyebrow: 'Plataforma de Hardware',
         distEyebrow: 'Distribución Abierta · Cero Fricción',
         distTitle: 'Simulador Web + Web Flasher 1-Clic',
@@ -790,6 +807,9 @@
         d3Desc: 'Gentle Fibonacci alarm progressions paired with recognizable tactile patterns: heartbeat, singing bowl, and mechanical ratchet.',
         d4Title: 'Pure AMOLED Black & Night Silence',
         d4Desc: 'Physically off pixels let the UI float on glass without glowing into a dark bedroom.',
+        kalEyebrow: 'M5Stack Ecosystem · Local Station',
+        kalTitle: 'KAL-MONITOR V17 (AIRE Tier 01)',
+        kalDesc: 'Companion project pairing a <span class="text-zinc-200 font-medium">Bosch BME688 (M5Stack ENV PRO)</span> sensor with an <span class="text-zinc-200 font-medium">M5Stack Cardputer</span>, turning it into a portable micro-climate &amp; indoor air quality station (IAQ, eCO₂, b-VOC, mould risk &amp; gas leaks) that feeds <span class="font-mono text-celeste">AIRE</span> locally over <span class="font-mono text-alba">/api/live</span> with zero cloud dependency.',
         hwEyebrow: 'Hardware Platform',
         distEyebrow: 'Open Distribution · Zero Friction',
         distTitle: 'Web Simulator + 1-Click Web Flasher',
