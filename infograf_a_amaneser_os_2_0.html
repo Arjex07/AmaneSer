@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AmaneSer OS 2.0 — Infografía Oficial</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            amoled: '#000000',
+            obsidian: '#0A0B0E',
+            panel: '#111318',
+            alba: '#F5C26B',
+            dawn: '#E29A3B',
+            celeste: '#5EC2F2',
+            indigoSoft: '#8B95F6',
+            ble: '#34D399',
+            ember: '#F87171',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos base AMOLED negro puro y micro-animaciones serenas */
+    body {
+      background-color: #000000;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .dawn-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(245, 194, 107, 0.14) 0%, rgba(94, 194, 242, 0.05) 38%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .watch-bezel {
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.08),
+        0 0 0 8px #0D0E12,
+        0 0 0 10px rgba(245, 194, 107, 0.18),
+        0 25px 65px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(245, 194, 107, 0.08);
+    }
+
+    .crown-node {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      cursor: pointer;
+    }
+
+    .crown-node:hover {
+      filter: drop-shadow(0 0 8px rgba(245, 194, 107, 0.7));
+    }
+
+    .app-card {
+      transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .app-card.active-card {
+      border-color: rgba(245, 194, 107, 0.65);
+      background-color: rgba(245, 194, 107, 0.06);
+      box-shadow: 0 0 24px rgba(245, 194, 107, 0.08);
+    }
+
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.04); }
+    }
+
+    .animate-breath {
+      animation: pulseSlow 6s ease-in-out infinite;
+    }
+
+    /* Optimización para exportar o imprimir como PDF */
+    @media print {
+      body {
+        background: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-alba/30 selection:text-alba">
+  <!-- Barra superior minimalista con selector de idioma y exportación -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-alba shadow-[0_0_10px_#F5C26B]"></span>
+        <span class="font-semibold tracking-wide text-sm sm:text-base text-white">Amane<span class="text-alba">Ser</span> <span class="text-zinc-400 font-mono text-xs">OS 2.0</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="hidden sm:inline-flex px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-celeste/60 text-xs font-medium text-zinc-200 transition" data-i18n="navFlasher">Web Flasher</a>
+        <a href="simulator.html" class="hidden sm:inline-flex px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-celeste/60 text-xs font-medium text-zinc-200 transition" data-i18n="navSim">Simulador</a>
+        <!-- Botón de idioma ES / EN -->
+        <button id="langToggle" type="button" class="px-3 py-1.5 rounded-full border border-white/15 bg-panel hover:border-alba/60 text-xs font-mono text-zinc-200 transition flex items-center gap-1.5" aria-label="Cambiar idioma">
+          <span class="text-alba">🌐</span>
+          <span id="langLabel">ES / EN</span>
+        </button>
+        <!-- Botón imprimir / guardar PDF -->
+        <button id="printBtn" type="button" class="px-3 py-1.5 rounded-full border border-alba/40 bg-alba/10 hover:bg-alba/20 text-xs font-medium text-alba transition">
+          <span data-i18n="btnPrint">Guardar PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dawn-glow">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 sm:space-y-20">
+
+      <!-- ========================================================= -->
+      <!-- 1. PORTADA + RELOJ INTERACTIVO NEXO (CORONA DE 10 APPS)   -->
+      <!-- ========================================================= -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Columna izquierda: Manifiesto y propuesta de valor -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-alba/30 bg-alba/10 text-alba text-xs font-mono tracking-wider uppercase">
+            <span>M5Stack StopWatch (C152)</span>
+            <span class="text-white/30">•</span>
+            <span>ESP32-S3</span>
+          </div>
+
+          <div class="space-y-3">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
+              Amane<span class="text-alba">Ser</span> <span class="font-light text-zinc-400">OS 2.0</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-zinc-300 font-light leading-relaxed max-w-xl mx-auto lg:mx-0" data-i18n="heroSubtitle">
+              Tecnología calma que acompaña el ritmo de un día real y sabe exactamente cuándo callarse.
+            </p>
+          </div>
+
+          <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0" data-i18n="heroDesc">
+            Sistema operativo embebido escrito desde cero en C++ para pantalla AMOLED circular de 466×466 px. 100 % autónomo, bilingüe (ES/EN), sin teléfono ni proxy en el PC, diseñado bajo la proporción áurea (<span class="font-mono text-alba">φ</span>) y arquitectura <span class="text-zinc-200 font-medium">Zero-Idle Radio</span>.
+          </p>
+
+          <!-- Píldoras clave -->
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1">
+            <span class="px-3 py-1.5 rounded-xl bg-panel border border-white/10 text-xs font-mono text-zinc-300">
+              <span class="text-ble">●</span> <span data-i18n="pillRadio">Radio 0 mA en reposo</span>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-panel border border-white/10 text-xs font-mono text-zinc-300">
+              <span class="text-alba">φ</span> <span data-i18n="pillPhi">Rejilla Áurea static_assert</span>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-panel border border-white/10 text-xs font-mono text-zinc-300">
+              <span class="text-celeste">10</span> <span data-i18n="pillApps">Apps autónomas (36°)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Reloj Circular Interactivo NEXO -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square flex items-center justify-center">
+            <!-- Botones físicos superiores simulados (hombros StopWatch C152: Btn A izq, Btn B der) -->
+            <div class="absolute top-6 left-9 sm:top-7 sm:left-10 w-12 h-4 rounded-t-lg rounded-b-sm bg-gradient-to-b from-zinc-600 to-zinc-800 border border-white/20 shadow-lg -rotate-[40deg] z-0" title="Btn A (Volver / Nexo)"></div>
+            <div class="absolute top-6 right-9 sm:top-7 sm:right-10 w-12 h-4 rounded-t-lg rounded-b-sm bg-gradient-to-b from-zinc-600 to-zinc-800 border border-white/20 shadow-lg rotate-[40deg] z-0" title="Btn B (Acción)"></div>
+
+            <!-- Carátula AMOLED circular 466x466 -->
+            <div class="relative w-full h-full rounded-full bg-amoled watch-bezel overflow-hidden flex items-center justify-center p-2">
+              <!-- LED Verde discreto del M5PM1 (se enciende al seleccionar ESTELA) -->
+              <div id="pmicLed" class="absolute top-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 transition-opacity duration-300 opacity-30">
+                <span id="pmicLedDot" class="w-2 h-2 rounded-full bg-zinc-600 transition-all duration-300"></span>
+                <span id="pmicLedText" class="text-[9px] font-mono uppercase tracking-widest text-zinc-500">LED OFF</span>
+              </div>
+
+              <!-- SVG Interactivo de la Corona NEXO -->
+              <svg id="nexoCrownSvg" viewBox="0 0 466 466" class="w-full h-full select-none" role="img" aria-label="Corona circular NEXO con 10 aplicaciones">
+                <defs>
+                  <radialGradient id="albaBg" cx="50%" cy="35%" r="60%">
+                    <stop offset="0%" stop-color="#F5C26B" stop-opacity="0.22" />
+                    <stop offset="55%" stop-color="#E29A3B" stop-opacity="0.06" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Halo sutil del amanecer -->
+                <circle cx="233" cy="233" r="228" fill="url(#albaBg)" />
+
+                <!-- Anillos geométricos áureos (R_CROWN=178, R_HERO=144, R_INNER=89) -->
+                <circle cx="233" cy="233" r="218" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                <circle cx="233" cy="233" r="176" fill="none" stroke="rgba(245,194,107,0.16)" stroke-width="1" stroke-dasharray="3 6" />
+                <circle cx="233" cy="233" r="118" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+                <!-- Contenido dinámico del centro (app seleccionada) -->
+                <g id="watchCenter">
+                  <text id="centerTag" x="233" y="168" text-anchor="middle" fill="#F5C26B" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2.5">01 · NEXO</text>
+                  <text id="centerName" x="233" y="212" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="34" letter-spacing="1.5">ALBA</text>
+                  <text id="centerMetric" x="233" y="246" text-anchor="middle" fill="#5EC2F2" font-family="JetBrains Mono, monospace" font-size="14">07:10 · φ 1.618</text>
+                  <text id="centerShort1" x="233" y="274" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="12">Reloj de sol · Halcón horario</text>
+                  <text id="centerShort2" x="233" y="293" text-anchor="middle" fill="#71717A" font-family="Inter, sans-serif" font-size="11">Alarma Fibonacci · Modo Noche</text>
+                </g>
+
+                <!-- Contenedor donde JS inserta los 10 nodos a 36° -->
+                <g id="crownNodes"></g>
+              </svg>
+            </div>
+          </div>
+          <p class="mt-3 text-xs font-mono text-zinc-500 text-center" data-i18n="crownHint">
+            Toca cualquier punto de la corona (36°) para inspeccionar cada app
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. BANDA DE MÉTRICAS VERIFICADAS (INGENIERÍA EN CIFRAS)   -->
+      <!-- ========================================================= -->
+      <section aria-label="Métricas técnicas">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m1Label">Radio en Reposo</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-ble font-mono">0 mA</div>
+            <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m1Sub">Wi-Fi y BLE apagados por defecto (WIFI_OFF)</p>
+          </div>
+
+          <div class="rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m2Label">Escalado CPU</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-celeste font-mono">80↔240</div>
+            <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m2Sub">MHz dinámicos según carga gráfica o física</p>
+          </div>
+
+          <div class="rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m3Label">Huella Firmware</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-alba font-mono">21.6%</div>
+            <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m3Sub">RAM (70.6 KB) · Flash 32.0% · 0 B RAM en i18n</p>
+          </div>
+
+          <div class="rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m4Label">QA Automatizado</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-mono">70 / 70</div>
+            <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m4Sub">Pantallas ES+EN sin traslapes · WCAG ≥ 4.5:1</p>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m5Label">Render AMOLED</span>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-indigoSoft font-mono">FNV-1a</div>
+            <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m5Sub">Teselas diferenciales sobre negro #000000</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. LAS 10 APLICACIONES AUTÓNOMAS (CORONA NEXO)            -->
+      <!-- ========================================================= -->
+      <section class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="secAppsEyebrow">Corona NEXO · 36° por ranura</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1" data-i18n="secAppsTitle">Las 10 aplicaciones autónomas</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 max-w-md" data-i18n="secAppsSub">
+            Sin menús profundos ni notificaciones invasivas: diez estados del día dispuestos como los puntos de una brújula.
+          </p>
+        </div>
+
+        <!-- Grid dinámico de las 10 tarjetas -->
+        <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 4. UN DÍA NORMAL CONTADO POR EL RELOJ (ARCO DE 24H)       -->
+      <!-- ========================================================= -->
+      <section class="rounded-3xl bg-obsidian border border-white/10 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-celeste" data-i18n="secDayEyebrow">Narrativa cotidiana</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1" data-i18n="secDayTitle">Un día normal acompañado por AmaneSer</h2>
+          </div>
+          <span class="text-xs font-mono text-zinc-500" data-i18n="secDayNote">07:10 AM → 22:45 PM · Sin teléfono encima</span>
+        </div>
+
+        <!-- Línea de tiempo visual -->
+        <div id="dayTimeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 5. ARQUITECTURA INVISIBLE + LENGUAJE DE DISEÑO            -->
+      <!-- ========================================================= -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna 1: Ingeniería Zero-Idle Radio & Cascada AIRE -->
+        <div class="lg:col-span-7 rounded-3xl bg-panel border border-white/10 p-6 sm:p-7 space-y-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-ble" data-i18n="secArchEyebrow">Ingeniería como respeto</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1" data-i18n="secArchTitle">Zero-Idle Radio y Cascada Autónoma</h3>
+          </div>
+
+          <!-- Diagrama de flujo: Cascada de AIRE -->
+          <div class="rounded-2xl bg-black/70 border border-white/10 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-celeste" data-i18n="cascadeTitle">CASCADA DE 3 NIVELES EN AIRE (CERO PANTALLAS MUERTAS)</span>
+              <span class="text-[11px] font-mono text-zinc-500">RTC 20 min</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-panel border border-ble/30 p-3">
+                <div class="text-[11px] font-mono text-ble">01 · SENSOR</div>
+                <div class="text-sm font-semibold text-white mt-0.5">KAL-MONITOR</div>
+                <p class="text-xs text-zinc-400 mt-1" data-i18n="casc1">Wi-Fi bajo demanda con timeout de 2.5 s.</p>
+              </div>
+              <div class="rounded-xl bg-panel border border-celeste/30 p-3">
+                <div class="text-[11px] font-mono text-celeste">02 · WEB</div>
+                <div class="text-sm font-semibold text-white mt-0.5">Open-Meteo HTTPS</div>
+                <p class="text-xs text-zinc-400 mt-1" data-i18n="casc2">Geolocalización IP única en NVS + fallback Santiago.</p>
+              </div>
+              <div class="rounded-xl bg-panel border border-alba/30 p-3">
+                <div class="text-[11px] font-mono text-alba">03 · DEMO</div>
+                <div class="text-sm font-semibold text-white mt-0.5" data-i18n="casc3Title">Offline Realista</div>
+                <p class="text-xs text-zinc-400 mt-1" data-i18n="casc3">Respaldo sin red + corte inmediato WIFI_OFF.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilares técnicos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+            <div class="rounded-2xl bg-black/50 border border-white/10 p-4">
+              <div class="font-mono text-xs text-alba mb-1" data-i18n="archP1Title">Coexistencia 2.4 GHz</div>
+              <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="archP1Desc">
+                Intercambio limpio entre NimBLE (ESTELA) y Wi-Fi (AIRE/NTP) con ventana de guarda de 80 ms y reinicialización del PHY.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-white/10 p-4">
+              <div class="font-mono text-xs text-ble mb-1" data-i18n="archP2Title">Sensores y LED Inteligentes</div>
+              <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="archP2Desc">
+                Giroscopio BMI270 apagado salvo en FLUJO (con auto-reposo a 30 s). LED verde del M5PM1 apagado por defecto: solo avisa BLE activo o batería baja.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-white/10 p-4">
+              <div class="font-mono text-xs text-indigoSoft mb-1" data-i18n="archP3Title">Motor Diferencial FNV-1a</div>
+              <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="archP3Desc">
+                Divide el panel CO5300 en teselas y solo redibuja las que cambian su hash, eliminando parpadeos y ahorrando energía en AMOLED.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-white/10 p-4">
+              <div class="font-mono text-xs text-celeste mb-1" data-i18n="archP4Title">Suite QA y Benchmark</div>
+              <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="archP4Desc">
+                Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (70 pantallas) y telemetría de descarga en CSV/SVG.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna 2: Detalles simbólicos y sensoriales -->
+        <div class="lg:col-span-5 rounded-3xl bg-panel border border-alba/20 p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="secDesignEyebrow">Lenguaje simbólico y sensorial</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1" data-i18n="secDesignTitle">Detalles que convierten código en calma</h3>
+          </div>
+
+          <ul class="space-y-4">
+            <li class="flex gap-3.5 items-start">
+              <div class="w-9 h-9 rounded-xl bg-alba/15 border border-alba/30 flex items-center justify-center shrink-0 font-mono text-alba font-bold">φ</div>
+              <div>
+                <h4 class="text-sm font-semibold text-white" data-i18n="d1Title">Proporción Áurea (1.618)</h4>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d1Desc">Geometría radial verificada con static_assert: lectura sin fatiga visual ni saturación.</p>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start">
+              <div class="w-9 h-9 rounded-xl bg-dawn/15 border border-dawn/30 flex items-center justify-center shrink-0 text-alba">☀</div>
+              <div>
+                <h4 class="text-sm font-semibold text-white" data-i18n="d2Title">Reloj de Sol y Halcón Horario</h4>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d2Desc">Muestra el arco real de luz del día; cada hora en punto un halcón cruza el cielo dorado en lugar de un pitido intrusivo.</p>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start">
+              <div class="w-9 h-9 rounded-xl bg-celeste/15 border border-celeste/30 flex items-center justify-center shrink-0 text-celeste">〰</div>
+              <div>
+                <h4 class="text-sm font-semibold text-white" data-i18n="d3Title">Melodías Fibonacci y Háptica Orgánica</h4>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d3Desc">Despertar amable en proporción Fibonacci y patrones táctiles reconocibles: LATIDO, CUENCO y trinquete mecánico.</p>
+              </div>
+            </li>
+            <li class="flex gap-3.5 items-start">
+              <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center shrink-0 font-mono text-[10px] text-zinc-300">#000</div>
+              <div>
+                <h4 class="text-sm font-semibold text-white" data-i18n="d4Title">Negro Puro AMOLED y Silencio Nocturno</h4>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed" data-i18n="d4Desc">Píxeles físicamente apagados que hacen flotar la interfaz sobre el cristal sin contaminar la oscuridad del dormitorio.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 6. HARDWARE + DISTRIBUCIÓN WEB 1-CLIC                     -->
+      <!-- ========================================================= -->
+      <section class="rounded-3xl bg-gradient-to-br from-panel via-obsidian to-black border border-white/10 p-6 sm:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-3">
+            <span class="text-xs font-mono uppercase tracking-widest text-zinc-400" data-i18n="hwEyebrow">Plataforma de Hardware</span>
+            <h3 class="text-xl font-bold text-white">M5Stack StopWatch (C152)</h3>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono text-zinc-300">ESP32-S3</span>
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono text-zinc-300">CO5300 AMOLED 466×466</span>
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono text-zinc-300">450 mAh + PMIC M5PM1</span>
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono text-zinc-300">RTC RX8130CE</span>
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-white/10 text-xs font-mono text-zinc-300">IMU 6-axis BMI270</span>
+            </div>
+          </div>
+
+          <div class="space-y-3 md:border-l md:border-white/10 md:pl-8">
+            <span class="text-xs font-mono uppercase tracking-widest text-alba" data-i18n="distEyebrow">Distribución Abierta · Cero Fricción</span>
+            <h3 class="text-xl font-bold text-white" data-i18n="distTitle">Simulador Web + Web Flasher 1-Clic</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="distDesc">
+              Prueba las 10 apps en español o inglés desde el navegador (<span class="font-mono text-zinc-200">simulator.html</span>) o instala el firmware directo por USB-C con <span class="font-mono text-alba">ESP Web Tools</span> sin compilar ni instalar PlatformIO.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-2 no-print">
+              <a href="index.html" class="px-4 py-2 rounded-full bg-alba text-black text-xs font-semibold hover:brightness-110 transition" data-i18n="ctaFlasher">⚡ Abrir Web Flasher</a>
+              <a href="simulator.html" class="px-4 py-2 rounded-full border border-celeste/50 bg-celeste/10 text-celeste text-xs font-semibold hover:bg-celeste/20 transition" data-i18n="ctaSim">Probar Simulador Web ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pie de infografía -->
+      <footer class="pt-4 pb-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div>
+          <span class="text-zinc-300 font-semibold">AmaneSer OS 2.0</span> · <span data-i18n="footerTag">Sistema Operativo Autónomo para M5Stack StopWatch</span>
+        </div>
+        <div class="font-mono text-[11px]">
+          C++ · ESP-IDF / PlatformIO · NimBLE · Open-Meteo · ESP Web Tools
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Datos estructurados de las 10 aplicaciones y textos bilingües (ES / EN)
+    // =========================================================================
+    const APPS = [
+      {
+        id: 'alba',
+        num: '01',
+        name: 'ALBA',
+        color: '#F5C26B',
+        metric: '07:10 · φ 1.618',
+        es: {
+          role: 'Carátula del Amanecer',
+          short1: 'Reloj de sol · Halcón horario',
+          short2: 'Alarma Fibonacci · Modo Noche',
+          desc: 'Hora elevada, reloj de sol interactivo, melodías Fibonacci, modo noche y halcón cada hora en punto.'
+        },
+        en: {
+          role: 'Dawn Watchface',
+          short1: 'Sundial · Hourly Falcon',
+          short2: 'Fibonacci Alarm · Night Mode',
+          desc: 'Elevated digital clock, interactive sundial, Fibonacci alarm melodies, night mode & hourly falcon.'
+        }
+      },
+      {
+        id: 'orbita',
+        num: '02',
+        name: 'ORBITA',
+        color: '#5EC2F2',
+        metric: '25 / 5 / 20 MIN',
+        es: {
+          role: 'Pomodoro Autónomo',
+          short1: '25 min foco · 5 min pausa',
+          short2: '80 MHz · Pausa larga 4 ciclos',
+          desc: 'Bloques de concentración profunda a 80 MHz con pausa larga cada 4 ciclos y avisos melódicos/hápticos.'
+        },
+        en: {
+          role: 'Autonomous Pomodoro',
+          short1: '25m focus · 5m break',
+          short2: '80 MHz · Long break every 4',
+          desc: 'Deep focus blocks running at 80 MHz with 20-min long breaks every 4 cycles and melodic/haptic cues.'
+        }
+      },
+      {
+        id: 'meditar',
+        num: '03',
+        name: 'MEDITAR',
+        color: '#8B95F6',
+        metric: '5 · 20 · 40 MIN',
+        es: {
+          role: 'Silencio y Eclipse',
+          short1: 'Eclipse visual a 80 MHz',
+          short2: 'Cierre háptico LATIDO',
+          desc: 'Temporizador de meditación (5/20/40 min en NVS) con eclipse sereno y cierre háptico LATIDO.'
+        },
+        en: {
+          role: 'Meditation Eclipse',
+          short1: '80 MHz visual eclipse',
+          short2: 'LATIDO haptic close',
+          desc: 'Autonomous meditation timer (5/20/40 min saved in NVS) with calm eclipse visual and LATIDO haptics.'
+        }
+      },
+      {
+        id: 'respirar',
+        num: '04',
+        name: 'RESPIRAR',
+        color: '#34D399',
+        metric: '8 CICLOS · 1:4:2',
+        es: {
+          role: 'Respiración Guiada',
+          short1: '5 Calma + 3 Equilibrio',
+          short2: 'Halo expansivo · CUENCO',
+          desc: 'Secuencia progresiva completa de 8 técnicas con halo expansivo, sincronía háptica y cierre CUENCO.'
+        },
+        en: {
+          role: 'Guided Breathing',
+          short1: '5 Calm + 3 Balance stages',
+          short2: 'Expanding halo · CUENCO',
+          desc: 'Full 8-stage progressive breathing routine with expanding halo, haptic pacing and CUENCO close.'
+        }
+      },
+      {
+        id: 'estela',
+        num: '05',
+        name: 'ESTELA',
+        color: '#34D399',
+        metric: 'BLE HID · < 20M >',
+        bleActive: true,
+        es: {
+          role: 'Mando BLE + Talk Timer',
+          short1: 'NimBLE HID sin proxy',
+          short2: 'Overtime +MM:SS · Guía BLE',
+          desc: 'Pasador de diapositivas Bluetooth bajo demanda con cronómetro de charla, alertas hápticas y overtime.'
+        },
+        en: {
+          role: 'BLE Clicker + Talk Timer',
+          short1: 'On-demand NimBLE HID',
+          short2: 'Overtime +MM:SS · BLE Help',
+          desc: 'Native Bluetooth slide clicker with perimeter talk timer (< 20 MIN >), haptic alerts & overtime.'
+        }
+      },
+      {
+        id: 'flujo',
+        num: '06',
+        name: 'FLUJO',
+        color: '#38BDF8',
+        metric: '420 PART · FLIP',
+        es: {
+          role: 'Fluidos + Acuarela',
+          short1: 'Física FLIP/PIC · IMU 6-axis',
+          short2: 'Acuarela (BtnB) · Reposo 30s',
+          desc: '420 partículas hidrodinámicas en vasija circular guiadas por el BMI270, modo acuarela y auto-reposo.'
+        },
+        en: {
+          role: 'FLIP Fluid + Watercolor',
+          short1: '420 particles · 6-axis IMU',
+          short2: 'Watercolor (BtnB) · 30s sleep',
+          desc: 'Real-time FLIP/PIC fluid simulation in a circular vessel guided by BMI270, plus Watercolor mode.'
+        }
+      },
+      {
+        id: 'ruleta',
+        num: '07',
+        name: 'RULETA',
+        color: '#FBBF24',
+        metric: '2–12 · SÍ / NO',
+        es: {
+          role: 'Decisor Táctil',
+          short1: 'Giro tangencial con inercia',
+          short2: 'Trinquete háptico por sector',
+          desc: 'De 2 a 12 divisiones (SÍ/NO ↔ YES/NO), física de giro tangencial y trinquete háptico nítido.'
+        },
+        en: {
+          role: 'Tactile Roulette',
+          short1: 'Tangential inertia spin',
+          short2: 'Per-sector haptic ratchet',
+          desc: '2 to 12 customizable sectors (YES/NO mode), tangential touch spin physics & haptic ratcheting.'
+        }
+      },
+      {
+        id: 'nadir',
+        num: '08',
+        name: 'NADIR',
+        color: '#F87171',
+        metric: '±0.75° · 2 EJES',
+        es: {
+          role: 'Nivel de Burbuja',
+          short1: 'Calibración / tara en 1 toque',
+          short2: 'Aviso háptico al nivelar',
+          desc: 'Nivelador de precisión en 2 ejes con acelerómetro BMI270, tara instantánea y confirmación en 0.75°.'
+        },
+        en: {
+          role: '2-Axis Bubble Level',
+          short1: '1-tap zero-plane tare',
+          short2: 'Haptic lock within 0.75°',
+          desc: 'Precision 2-axis surface level using BMI270 accelerometer with 1-tap pitch/roll tare.'
+        }
+      },
+      {
+        id: 'aire',
+        num: '09',
+        name: 'AIRE',
+        color: '#60A5FA',
+        metric: 'SENSOR→WEB→DEMO',
+        es: {
+          role: 'Monitor Ambiental',
+          short1: 'Open-Meteo + Geo IP única',
+          short2: 'Caché RTC 20m · WIFI_OFF',
+          desc: 'Cascada de 3 niveles (Sensor local → Open-Meteo HTTPS → Demo offline) con corte inmediato de radio.'
+        },
+        en: {
+          role: 'Air & Weather Cascade',
+          short1: 'Open-Meteo + 1-time IP geo',
+          short2: '20m RTC cache · WIFI_OFF',
+          desc: '3-tier cascade (Local Sensor → Open-Meteo HTTPS → Offline Demo) with instant radio shutdown.'
+        }
+      },
+      {
+        id: 'sistema',
+        num: '10',
+        name: 'SISTEMA',
+        color: '#A1A1AA',
+        metric: '8 AJUSTES · NVS',
+        es: {
+          role: 'Taller Silencioso',
+          short1: 'Portal Wi-Fi 192.168.4.1',
+          short2: 'Idioma ES/EN · PMIC · Brillo',
+          desc: '8 pantallas: Wi-Fi/Lat/Lon, Fecha/Hora, Brillo, Reposo, Idioma ES/EN, Modo Noche, Melodía y Batería.'
+        },
+        en: {
+          role: 'System Hub',
+          short1: 'Captive Portal 192.168.4.1',
+          short2: 'ES/EN · PMIC · Brightness',
+          desc: '8 clean screens: Wi-Fi/Lat/Lon, Date/Time, Brightness, Sleep, Language, Night Mode, Melody & Battery.'
+        }
+      }
+    ];
+
+    const DAY_STEPS = [
+      {
+        time: '07:10',
+        apps: 'ALBA · RESPIRAR',
+        color: 'text-alba',
+        es: { title: 'Despertar sin pantalla', text: 'Melodía Fibonacci sin teléfono en el velador y 8 ciclos guiados de respiración antes de empezar.' },
+        en: { title: 'Screen-free morning', text: 'Gentle Fibonacci alarm with no phone by the bed, followed by an 8-stage breathing sequence.' }
+      },
+      {
+        time: '09:00',
+        apps: 'ÓRBITA · ESTELA',
+        color: 'text-celeste',
+        es: { title: 'Foco y presencia real', text: 'Bloques Pomodoro a 80 MHz y mando BLE HID en presentaciones con avisos hápticos en la palma.' },
+        en: { title: 'Deep focus & presence', text: '80 MHz Pomodoro blocks and on-demand BLE slide control with silent palm haptics.' }
+      },
+      {
+        time: '15:30',
+        apps: 'FLUJO · RULETA · NADIR',
+        color: 'text-amber-400',
+        es: { title: 'Pensar con las manos', text: 'Pausa táctil con fluidos FLIP, decisiones rápidas SÍ/NO y nivelación precisa en el taller.' },
+        en: { title: 'Thinking with your hands', text: 'Tactile FLIP fluid pause, quick YES/NO decisions and 0.75° bubble leveling at the workbench.' }
+      },
+      {
+        time: '18:00 → 22:45',
+        apps: 'AIRE · MEDITAR · ALBA',
+        color: 'text-indigoSoft',
+        es: { title: 'Salir afuera y volver al silencio', text: 'Consulta fugaz de aire sin red social, 20 min de eclipse y Modo Noche con LED apagado.' },
+        en: { title: 'Step outside & unwind', text: 'Quick air check with instant WIFI_OFF, 20-min meditation eclipse and Night Mode with LED off.' }
+      }
+    ];
+
+    const I18N = {
+      es: {
+        btnPrint: 'Guardar PDF',
+        heroSubtitle: 'Tecnología calma que acompaña el ritmo de un día real y sabe exactamente cuándo callarse.',
+        heroDesc: 'Sistema operativo embebido escrito desde cero en C++ para pantalla AMOLED circular de 466×466 px. 100 % autónomo, bilingüe (ES/EN), sin teléfono ni proxy en el PC, diseñado bajo la proporción áurea (<span class="font-mono text-alba">φ</span>) y arquitectura <span class="text-zinc-200 font-medium">Zero-Idle Radio</span>.',
+        pillRadio: 'Radio 0 mA en reposo',
+        pillPhi: 'Rejilla Áurea static_assert',
+        pillApps: 'Apps autónomas (36°)',
+        crownHint: 'Toca cualquier punto de la corona (36°) para inspeccionar cada app',
+        m1Label: 'Radio en Reposo',
+        m1Sub: 'Wi-Fi y BLE apagados por defecto (WIFI_OFF)',
+        m2Label: 'Escalado CPU',
+        m2Sub: 'MHz dinámicos según carga gráfica o física',
+        m3Label: 'Huella Firmware',
+        m3Sub: 'RAM (70.6 KB) · Flash 32.0% · 0 B RAM en i18n',
+        m4Label: 'QA Automatizado',
+        m4Sub: 'Pantallas ES+EN sin traslapes · WCAG ≥ 4.5:1',
+        m5Label: 'Render AMOLED',
+        m5Sub: 'Teselas diferenciales sobre negro #000000',
+        secAppsEyebrow: 'Corona NEXO · 36° por ranura',
+        secAppsTitle: 'Las 10 aplicaciones autónomas',
+        secAppsSub: 'Sin menús profundos ni notificaciones invasivas: diez estados del día dispuestos como los puntos de una brújula.',
+        secDayEyebrow: 'Narrativa cotidiana',
+        secDayTitle: 'Un día normal acompañado por AmaneSer',
+        secDayNote: '07:10 AM → 22:45 PM · Sin teléfono encima',
+        secArchEyebrow: 'Ingeniería como respeto',
+        secArchTitle: 'Zero-Idle Radio y Cascada Autónoma',
+        cascadeTitle: 'CASCADA DE 3 NIVELES EN AIRE (CERO PANTALLAS MUERTAS)',
+        casc1: 'Wi-Fi bajo demanda con timeout de 2.5 s.',
+        casc2: 'Geolocalización IP única en NVS + fallback Santiago.',
+        casc3Title: 'Offline Realista',
+        casc3: 'Respaldo sin red + corte inmediato WIFI_OFF.',
+        archP1Title: 'Coexistencia 2.4 GHz',
+        archP1Desc: 'Intercambio limpio entre NimBLE (ESTELA) y Wi-Fi (AIRE/NTP) con ventana de guarda de 80 ms y reinicialización del PHY.',
+        archP2Title: 'Sensores y LED Inteligentes',
+        archP2Desc: 'Giroscopio BMI270 apagado salvo en FLUJO (con auto-reposo a 30 s). LED verde del M5PM1 apagado por defecto: solo avisa BLE activo o batería baja.',
+        archP3Title: 'Motor Diferencial FNV-1a',
+        archP3Desc: 'Divide el panel CO5300 en teselas y solo redibuja las que cambian su hash, eliminando parpadeos y ahorrando energía en AMOLED.',
+        archP4Title: 'Suite QA y Benchmark',
+        archP4Desc: 'Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (70 pantallas) y telemetría de descarga en CSV/SVG.',
+        secDesignEyebrow: 'Lenguaje simbólico y sensorial',
+        secDesignTitle: 'Detalles que convierten código en calma',
+        d1Title: 'Proporción Áurea (1.618)',
+        d1Desc: 'Geometría radial verificada con static_assert: lectura sin fatiga visual ni saturación.',
+        d2Title: 'Reloj de Sol y Halcón Horario',
+        d2Desc: 'Muestra el arco real de luz del día; cada hora en punto un halcón cruza el cielo dorado en lugar de un pitido intrusivo.',
+        d3Title: 'Melodías Fibonacci y Háptica Orgánica',
+        d3Desc: 'Despertar amable en proporción Fibonacci y patrones táctiles reconocibles: LATIDO, CUENCO y trinquete mecánico.',
+        d4Title: 'Negro Puro AMOLED y Silencio Nocturno',
+        d4Desc: 'Píxeles físicamente apagados que hacen flotar la interfaz sobre el cristal sin contaminar la oscuridad del dormitorio.',
+        hwEyebrow: 'Plataforma de Hardware',
+        distEyebrow: 'Distribución Abierta · Cero Fricción',
+        distTitle: 'Simulador Web + Web Flasher 1-Clic',
+        distDesc: 'Prueba las 10 apps en español o inglés desde el navegador (<span class="font-mono text-zinc-200">simulator.html</span>) o instala el firmware directo por USB-C con <span class="font-mono text-alba">ESP Web Tools</span> sin compilar ni instalar PlatformIO.',
+        navFlasher: 'Web Flasher',
+        navSim: 'Simulador',
+        ctaFlasher: '⚡ Abrir Web Flasher',
+        ctaSim: 'Probar Simulador Web ↗',
+        footerTag: 'Sistema Operativo Autónomo para M5Stack StopWatch'
+      },
+      en: {
+        btnPrint: 'Save PDF',
+        navFlasher: 'Web Flasher',
+        navSim: 'Simulator',
+        ctaFlasher: '⚡ Open Web Flasher',
+        ctaSim: 'Try Web Simulator ↗',
+        heroSubtitle: 'Calm technology that accompanies the rhythm of a real day—and knows exactly when to stay quiet.',
+        heroDesc: 'Standalone embedded OS written from scratch in C++ for a 466×466 circular AMOLED display. 100% autonomous, bilingual (ES/EN), zero phone or PC proxy dependency, built on the Golden Ratio (<span class="font-mono text-alba">φ</span>) and <span class="text-zinc-200 font-medium">Zero-Idle Radio</span> architecture.',
+        pillRadio: '0 mA Idle Radio',
+        pillPhi: 'Golden Ratio static_assert',
+        pillApps: 'Autonomous Apps (36°)',
+        crownHint: 'Tap any node on the NEXO crown (36°) to inspect each app',
+        m1Label: 'Idle Radio',
+        m1Sub: 'Wi-Fi & BLE off by default (WIFI_OFF)',
+        m2Label: 'CPU Scaling',
+        m2Sub: 'Dynamic MHz based on graphics or physics load',
+        m3Label: 'Firmware Footprint',
+        m3Sub: 'RAM (70.6 KB) · Flash 32.0% · 0 B RAM for i18n',
+        m4Label: 'Automated QA',
+        m4Sub: 'ES+EN screens with 0 overlaps · WCAG ≥ 4.5:1',
+        m5Label: 'AMOLED Renderer',
+        m5Sub: 'Differential dirty tiles on pure #000000 black',
+        secAppsEyebrow: 'NEXO Crown · 36° per slot',
+        secAppsTitle: 'The 10 Autonomous Applications',
+        secAppsSub: 'No deep menus or intrusive notifications: ten daily states arranged like points on a compass.',
+        secDayEyebrow: 'Everyday narrative',
+        secDayTitle: 'A normal day accompanied by AmaneSer',
+        secDayNote: '07:10 AM → 10:45 PM · Phone-free rhythm',
+        secArchEyebrow: 'Engineering as respect',
+        secArchTitle: 'Zero-Idle Radio & Autonomous Cascade',
+        cascadeTitle: '3-TIER CASCADE IN AIRE (ZERO DEAD SCREENS)',
+        casc1: 'On-demand Wi-Fi with a 2.5 s timeout.',
+        casc2: 'One-time IP geolocation in NVS + Santiago fallback.',
+        casc3Title: 'Realistic Offline',
+        casc3: 'No-network fallback + instant WIFI_OFF shutdown.',
+        archP1Title: 'Clean 2.4 GHz Coexistence',
+        archP1Desc: 'Safe switching between NimBLE (ESTELA) and Wi-Fi (AIRE/NTP) with an 80 ms guard window and clean PHY reset.',
+        archP2Title: 'Smart Sensors & PMIC LED',
+        archP2Desc: 'BMI270 gyro stays off except in FLUJO (30 s stillness auto-sleep). M5PM1 green LED stays off by default: signals BLE active or low battery only.',
+        archP3Title: 'FNV-1a Differential Renderer',
+        archP3Desc: 'Splits the CO5300 panel into tiles and redraws only changed hashes, preventing flicker and saving AMOLED power.',
+        archP4Title: 'QA Suite & Battery Benchmark',
+        archP4Desc: 'Automated WCAG contrast checks (11/11), C++↔HTML parity (49 constants), layout verification (70 screens) & CSV/SVG discharge telemetry.',
+        secDesignEyebrow: 'Symbolic & sensory language',
+        secDesignTitle: 'Details that turn code into calm',
+        d1Title: 'Golden Ratio (1.618)',
+        d1Desc: 'Radial geometry verified via static_assert for effortless, low-fatigue legibility.',
+        d2Title: 'Sundial & Hourly Falcon',
+        d2Desc: 'Shows the full arc of daylight; on the hour, a falcon glides across the dawn sky instead of a harsh beep.',
+        d3Title: 'Fibonacci Melodies & Organic Haptics',
+        d3Desc: 'Gentle Fibonacci alarm progressions paired with recognizable tactile patterns: heartbeat, singing bowl, and mechanical ratchet.',
+        d4Title: 'Pure AMOLED Black & Night Silence',
+        d4Desc: 'Physically off pixels let the UI float on glass without glowing into a dark bedroom.',
+        hwEyebrow: 'Hardware Platform',
+        distEyebrow: 'Open Distribution · Zero Friction',
+        distTitle: 'Web Simulator + 1-Click Web Flasher',
+        distDesc: 'Try all 10 apps in Spanish or English right in your browser (<span class="font-mono text-zinc-200">simulator.html</span>) or flash over USB-C via <span class="font-mono text-alba">ESP Web Tools</span> without installing PlatformIO.',
+        footerTag: 'Autonomous Operating System for M5Stack StopWatch'
+      }
+    };
+
+    let currentLang = 'es';
+    let selectedIndex = 0;
+
+    // Renderiza los 10 nodos de la corona circular NEXO (36° cada uno, empezando arriba)
+    function renderCrown() {
+      const container = document.getElementById('crownNodes');
+      container.innerHTML = '';
+      const cx = 233;
+      const cy = 233;
+      const r = 176;
+
+      APPS.forEach((app, idx) => {
+        const angleDeg = -90 + idx * 36;
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const x = cx + r * Math.cos(angleRad);
+        const y = cy + r * Math.sin(angleRad);
+        const isActive = idx === selectedIndex;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'crown-node');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', app.name);
+
+        // Círculo exterior halo si está activo
+        if (isActive) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          halo.setAttribute('cx', x);
+          halo.setAttribute('cy', y);
+          halo.setAttribute('r', '26');
+          halo.setAttribute('fill', app.color);
+          halo.setAttribute('fill-opacity', '0.18');
+          halo.setAttribute('stroke', app.color);
+          halo.setAttribute('stroke-width', '1.5');
+          g.appendChild(halo);
+        }
+
+        // Nodo circular
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', isActive ? '20' : '17');
+        circle.setAttribute('fill', isActive ? '#14161D' : '#0A0B0E');
+        circle.setAttribute('stroke', isActive ? app.color : 'rgba(255,255,255,0.22)');
+        circle.setAttribute('stroke-width', isActive ? '2.2' : '1.2');
+        g.appendChild(circle);
+
+        // Número de ranura
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', x);
+        txt.setAttribute('y', y + 4);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', isActive ? app.color : '#D4D4D8');
+        txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        txt.setAttribute('font-size', isActive ? '12' : '10.5');
+        txt.setAttribute('font-weight', isActive ? '700' : '500');
+        txt.textContent = app.num;
+        g.appendChild(txt);
+
+        // Etiqueta corta exterior
+        const labelR = 205;
+        const lx = cx + labelR * Math.cos(angleRad);
+        const ly = cy + labelR * Math.sin(angleRad) + 3;
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', lx);
+        label.setAttribute('y', ly);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', isActive ? '#FFFFFF' : '#71717A');
+        label.setAttribute('font-family', 'JetBrains Mono, monospace');
+        label.setAttribute('font-size', '8.2');
+        label.setAttribute('font-weight', isActive ? '700' : '400');
+        label.textContent = app.name.slice(0, 4);
+        g.appendChild(label);
+
+        g.addEventListener('click', () => selectApp(idx));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectApp(idx);
+          }
+        });
+
+        container.appendChild(g);
+      });
+    }
+
+    // Actualiza la pantalla central del reloj y el indicador LED M5PM1
+    function updateWatchCenter() {
+      const app = APPS[selectedIndex];
+      const copy = app[currentLang];
+
+      document.getElementById('centerTag').textContent = `${app.num} · ${copy.role.toUpperCase()}`;
+      document.getElementById('centerTag').setAttribute('fill', app.color);
+      document.getElementById('centerName').textContent = app.name;
+      document.getElementById('centerMetric').textContent = app.metric;
+      document.getElementById('centerMetric').setAttribute('fill', app.color);
+      document.getElementById('centerShort1').textContent = copy.short1;
+      document.getElementById('centerShort2').textContent = copy.short2;
+
+      // Simulación del LED verde del PMIC M5PM1 (solo se enciende en ESTELA BLE)
+      const ledWrap = document.getElementById('pmicLed');
+      const ledDot = document.getElementById('pmicLedDot');
+      const ledText = document.getElementById('pmicLedText');
+      if (app.bleActive) {
+        ledWrap.classList.remove('opacity-30');
+        ledWrap.classList.add('opacity-100');
+        ledDot.className = 'w-2 h-2 rounded-full bg-ble shadow-[0_0_10px_#34D399] transition-all duration-300';
+        ledText.textContent = 'BLE ON';
+        ledText.className = 'text-[9px] font-mono uppercase tracking-widest text-ble';
+      } else {
+        ledWrap.classList.remove('opacity-100');
+        ledWrap.classList.add('opacity-30');
+        ledDot.className = 'w-2 h-2 rounded-full bg-zinc-600 transition-all duration-300';
+        ledText.textContent = 'LED OFF';
+        ledText.className = 'text-[9px] font-mono uppercase tracking-widest text-zinc-500';
+      }
+    }
+
+    // Renderiza las 10 tarjetas de apps
+    function renderAppsGrid() {
+      const grid = document.getElementById('appsGrid');
+      grid.innerHTML = '';
+
+      APPS.forEach((app, idx) => {
+        const copy = app[currentLang];
+        const isActive = idx === selectedIndex;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `app-card text-left rounded-2xl bg-panel border border-white/10 p-4 flex flex-col justify-between gap-3 ${isActive ? 'active-card' : 'hover:border-white/25'}`;
+        card.innerHTML = `
+          <div class="space-y-2 w-full">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-black/70 border border-white/10" style="color: ${app.color}">${app.num}</span>
+              <span class="font-mono text-[10px] text-zinc-500 truncate">${app.metric}</span>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white tracking-wide">${app.name}</h3>
+              <div class="text-[11px] font-medium mt-0.5" style="color: ${app.color}">${copy.role}</div>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">${copy.desc}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => selectApp(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    // Renderiza la línea de tiempo del día
+    function renderDayTimeline() {
+      const wrap = document.getElementById('dayTimeline');
+      wrap.innerHTML = '';
+
+      DAY_STEPS.forEach((step) => {
+        const copy = step[currentLang];
+        const item = document.createElement('div');
+        item.className = 'rounded-2xl bg-panel/90 border border-white/10 p-4 flex flex-col justify-between gap-2.5';
+        item.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-sm font-bold ${step.color}">${step.time}</span>
+              <span class="font-mono text-[10px] text-zinc-500">${step.apps}</span>
+            </div>
+            <h4 class="text-sm font-semibold text-white">${copy.title}</h4>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${copy.text}</p>
+          </div>
+        `;
+        wrap.appendChild(item);
+      });
+    }
+
+    // Aplica traducciones estáticas de la página
+    function applyLanguage() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('langLabel').textContent = currentLang === 'es' ? 'ES → EN' : 'EN → ES';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      renderCrown();
+      updateWatchCenter();
+      renderAppsGrid();
+      renderDayTimeline();
+    }
+
+    function selectApp(idx) {
+      selectedIndex = idx;
+      renderCrown();
+      updateWatchCenter();
+      renderAppsGrid();
+    }
+
+    // Eventos de controles
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      applyLanguage();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Inicialización al cargar (acepta ?lang=en o ?lang=es)
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get('lang');
+      if (urlLang === 'en' || urlLang === 'es') {
+        currentLang = urlLang;
+      }
+      applyLanguage();
+    });
+  </script>
+</body>
+</html>

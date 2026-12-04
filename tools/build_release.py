@@ -95,7 +95,8 @@ def main() -> int:
 
     sim_src = ROOT / "amaneser_simulator.html"
     sim_dst = DOCS / "simulator.html"
-    shutil.copy2(sim_src, sim_dst)
+    sim_html = sim_src.read_text(encoding="utf-8").replace('href="docs/logo.svg"', 'href="logo.svg"')
+    sim_dst.write_text(sim_html, encoding="utf-8")
     print(f"[release] Synced {sim_dst}")
     return 0
 

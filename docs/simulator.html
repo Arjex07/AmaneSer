@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AmaneSer OS - Simulador UI/UX Avanzado V4</title>
+    <title>AmaneSer OS 2.0 - Simulador UI/UX</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
     <style>
         :root {
@@ -100,7 +99,7 @@
             overflow: hidden; position: relative; z-index: 10; box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.98);
             border: 2px solid #1a1d24;
         }
-        canvas#amoledCanvas { width: 100%; height: 100%; display: block; background-color: var(--c-black); cursor: crosshair; }
+        canvas#amoledCanvas { width: 100%; height: 100%; display: block; background-color: var(--c-black); cursor: crosshair; touch-action: none; }
 
         .control-panel {
             background: var(--panel-bg); backdrop-filter: blur(18px);
@@ -146,7 +145,6 @@
         .haptic-dot.active { transform: scale(1.8); background: var(--c-rojo); box-shadow: 0 0 15px var(--c-rojo); }
 
         .instructions { font-size: 0.8rem; line-height: 1.4; color: #8a99ad; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
-        #hiddenQrContainer1, #hiddenQrContainer2, #hiddenQrContainer3 { display: none; }
 
         @media (max-width: 900px) { .watch-case { width: 360px; height: 360px; } .hw-btn { width: 48px; height: 18px; } .btn-a { top: 28px; left: 35px; } .btn-b { top: 28px; right: 35px; } }
     </style>
@@ -237,11 +235,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Hidden QR Code containers -->
-    <div id="hiddenQrContainer1"></div>
-    <div id="hiddenQrContainer2"></div>
-    <div id="hiddenQrContainer3"></div>
 
     <script>
         const canvas = document.getElementById('amoledCanvas');
@@ -1024,25 +1017,6 @@
         let envLocation = 'OFICINA', envAgeMin = 4;
         let aireSource = 'SENSOR'; // SENSOR | WEB | DEMO
         let aireDetailView = false;
-        // 11. Prisma
-        let qrIndex = 0, qrCanvases = [null, null];
-        const qrData = [
-            "BEGIN:VCARD\nVERSION:3.0\nN:Chavez Perez;Jose;;;\nFN:Jose Chavez Perez\nORG:Raiz Circular Consultores\nTITLE:Socio Co-Fundador\nTEL:+56995727114\nEMAIL:jose@raizcircularconsultores.com\nURL:https://raizcircularconsultores.com\nADR:;;Eulogia Sanchez 065;Providencia;Region Metropolitana;;\nEND:VCARD",
-            "https://raizcircularconsultores.com"
-        ];
-
-        // --- QR GENERATION FOR PRISMA ---
-        function preparePrismaQrs() {
-            for (let i = 0; i < 2; i++) {
-                const container = document.getElementById(`hiddenQrContainer${i+1}`);
-                container.innerHTML = '';
-                try {
-                    new QRCode(container, { text: qrData[i], width: 250, height: 250, colorDark: ROLE.Surface, colorLight: ROLE.OnSurface, correctLevel: QRCode.CorrectLevel.M });
-                    setTimeout(() => { qrCanvases[i] = container.querySelector('canvas') || container.querySelector('img'); }, 150);
-                } catch(e) {}
-            }
-        }
-        preparePrismaQrs();
 
         function switchApp(newIndex) {
             if (isSleeping) { isSleeping = false; triggerHaptic('TICK_SUAVE'); return; }
@@ -1186,7 +1160,7 @@
                     envIaq = Math.floor(35 + Math.random() * 90);
                     triggerHaptic('TICK_SUAVE');
                 } else if (currentAppIndex === 10) {
-                    handleAppTouch(CX, CY, 'pressed');
+                    handleAppTouch(CX, CY, 'released', 0, 0);
                 }
             }
         }
@@ -1205,8 +1179,7 @@
             if (e.key.toLowerCase() === 'b') endHoldB(false);
         });
 
-        function triggerBtnA_Click() { if (isPrismaActive) return; switchApp(0); }
-        function triggerBtnB_Hold() { isPrismaActive = !isPrismaActive; triggerHaptic('CONFIRMACION'); }
+        function triggerBtnA_Click() { switchApp(0); }
 
         function requestDeviceOrientation() {
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -1240,32 +1213,35 @@
             touchRipples.push({ x: x, y: y, radius: 5, alpha: 0.8 });
         }
 
-        canvas.addEventListener('mousedown', (e) => {
+        function getCanvasCoords(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left) * (W / rect.width);
-            const mouseY = (e.clientY - rect.top) * (H / rect.height);
-            touchStartX = mouseX; touchStartY = mouseY; isSwiping = true;
-            addTouchRipple(mouseX, mouseY);
-            handleAppTouch(mouseX, mouseY, 'pressed');
-        });
+            return {
+                x: (clientX - rect.left) * (W / rect.width),
+                y: (clientY - rect.top) * (H / rect.height)
+            };
+        }
 
-        canvas.addEventListener('mousemove', (e) => {
-            if (currentAppIndex === 6 || currentAppIndex === 8) {
-                const rect = canvas.getBoundingClientRect();
-                const mouseX = (e.clientX - rect.left) * (W / rect.width);
-                const mouseY = (e.clientY - rect.top) * (H / rect.height);
-                if (isSwiping) {
-                    imu.accelX = -((mouseX - CX) / 200); imu.accelY = (mouseY - CY) / 200;
-                    document.getElementById('sliderX').value = imu.accelX; document.getElementById('sliderY').value = imu.accelY;
-                    updateImu();
-                }
-            }
-        });
+        function onCanvasDown(clientX, clientY) {
+            const { x, y } = getCanvasCoords(clientX, clientY);
+            touchStartX = x; touchStartY = y; isSwiping = true;
+            addTouchRipple(x, y);
+            handleAppTouch(x, y, 'pressed');
+        }
 
-        canvas.addEventListener('mouseup', (e) => {
+        function onCanvasMove(clientX, clientY) {
             if (!isSwiping) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left) * (W / rect.width); const mouseY = (e.clientY - rect.top) * (H / rect.height);
+            if (currentAppIndex === 6 || currentAppIndex === 8) {
+                const { x, y } = getCanvasCoords(clientX, clientY);
+                imu.accelX = -((x - CX) / 200); imu.accelY = (y - CY) / 200;
+                document.getElementById('sliderX').value = imu.accelX;
+                document.getElementById('sliderY').value = imu.accelY;
+                updateImu();
+            }
+        }
+
+        function onCanvasUp(clientX, clientY) {
+            if (!isSwiping) return;
+            const { x: mouseX, y: mouseY } = getCanvasCoords(clientX, clientY);
             const diffX = mouseX - touchStartX; const diffY = mouseY - touchStartY;
 
             if (currentAppIndex === 0) {
@@ -1313,13 +1289,22 @@
                 } else {
                     handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
                 }
+            } else if (currentAppIndex === 10 && systemView === 'OVERVIEW') {
+                if (Math.abs(diffX) >= SWIPE_THRESHOLD && Math.abs(diffX) > Math.abs(diffY)) {
+                    settingSelectedIndex = diffX < 0
+                        ? (settingSelectedIndex + 1) % SETTING_COUNT
+                        : (settingSelectedIndex - 1 + SETTING_COUNT) % SETTING_COUNT;
+                    triggerHaptic('TICK_SUAVE');
+                } else {
+                    handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
+                }
             } else {
                 handleAppTouch(mouseX, mouseY, 'released', diffX, diffY);
             }
             isSwiping = false;
-        });
+        }
 
-        canvas.addEventListener('mouseleave', () => {
+        function onCanvasCancel() {
             if (isSwiping) {
                 isSwiping = false;
                 if (currentAppIndex === 5) {
@@ -1327,7 +1312,32 @@
                     estelaRightPressed = false;
                 }
             }
-        });
+        }
+
+        canvas.addEventListener('mousedown', (e) => onCanvasDown(e.clientX, e.clientY));
+        canvas.addEventListener('mousemove', (e) => onCanvasMove(e.clientX, e.clientY));
+        canvas.addEventListener('mouseup', (e) => onCanvasUp(e.clientX, e.clientY));
+        canvas.addEventListener('mouseleave', onCanvasCancel);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (!e.touches.length) return;
+            e.preventDefault();
+            const t = e.touches[0];
+            onCanvasDown(t.clientX, t.clientY);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+            if (!e.touches.length) return;
+            e.preventDefault();
+            const t = e.touches[0];
+            onCanvasMove(t.clientX, t.clientY);
+        }, { passive: false });
+        canvas.addEventListener('touchend', (e) => {
+            if (!e.changedTouches.length) return;
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            onCanvasUp(t.clientX, t.clientY);
+        }, { passive: false });
+        canvas.addEventListener('touchcancel', onCanvasCancel);
 
         function handleAppTouch(x, y, eventType, diffX = 0, diffY = 0) {
             if (currentAppIndex === 1) { 
@@ -1479,40 +1489,41 @@
                     triggerHaptic('TICK_SUAVE');
                 }
             } else if (currentAppIndex === 10) { // Sistema
-                 if (eventType === 'pressed') {
-                     if (systemView === 'TIME_EDITOR') {
-                         if (y >= TIME_SAVE_Y) {
-                             systemView = 'OVERVIEW';
-                             triggerHaptic('CONFIRMACION');
-                             return;
-                         }
-                         if (y >= TIME_TAB_Y && y <= TIME_TAB_Y + TIME_TAB_H) {
-                             dateTimePage = x < CX ? 'TIME' : 'DATE';
-                             triggerHaptic('TICK_SUAVE');
-                             return;
-                         }
-                         const delta = Math.abs(y - TIME_UP_Y) <= R_DETAIL
-                             ? 1 : (Math.abs(y - TIME_DOWN_Y) <= R_DETAIL ? -1 : 0);
-                         if (!delta) return;
-                         if (x < EDGE_LEFT || x > EDGE_RIGHT) return;
-                         if (dateTimePage === 'TIME') {
-                             if (x < CX) editHour = (editHour + delta + 24) % 24;
-                             else editMinute = (editMinute + delta + 60) % 60;
-                         } else {
-                             const split1 = (COL_LEFT + CX) / 2;
-                             const split2 = (CX + COL_RIGHT) / 2;
-                             if (x < split1) editDay += delta;
-                             else if (x < split2) editMonth += delta;
-                             else editYear += delta;
-                             editMonth = ((editMonth - 1 + 12) % 12) + 1;
-                             editYear = Math.max(2000, Math.min(2099, editYear));
-                             const days = new Date(editYear, editMonth, 0).getDate();
-                             editDay = ((editDay - 1 + days) % days) + 1;
-                         }
+                 if (systemView === 'TIME_EDITOR') {
+                     if (eventType !== 'pressed') return;
+                     if (y >= TIME_SAVE_Y) {
+                         systemView = 'OVERVIEW';
+                         triggerHaptic('CONFIRMACION');
+                         return;
+                     }
+                     if (y >= TIME_TAB_Y && y <= TIME_TAB_Y + TIME_TAB_H) {
+                         dateTimePage = x < CX ? 'TIME' : 'DATE';
                          triggerHaptic('TICK_SUAVE');
                          return;
                      }
+                     const delta = Math.abs(y - TIME_UP_Y) <= R_DETAIL
+                         ? 1 : (Math.abs(y - TIME_DOWN_Y) <= R_DETAIL ? -1 : 0);
+                     if (!delta) return;
+                     if (x < EDGE_LEFT || x > EDGE_RIGHT) return;
+                     if (dateTimePage === 'TIME') {
+                         if (x < CX) editHour = (editHour + delta + 24) % 24;
+                         else editMinute = (editMinute + delta + 60) % 60;
+                     } else {
+                         const split1 = (COL_LEFT + CX) / 2;
+                         const split2 = (CX + COL_RIGHT) / 2;
+                         if (x < split1) editDay += delta;
+                         else if (x < split2) editMonth += delta;
+                         else editYear += delta;
+                         editMonth = ((editMonth - 1 + 12) % 12) + 1;
+                         editYear = Math.max(2000, Math.min(2099, editYear));
+                         const days = new Date(editYear, editMonth, 0).getDate();
+                         editDay = ((editDay - 1 + days) % days) + 1;
+                     }
+                     triggerHaptic('TICK_SUAVE');
+                     return;
+                 }
 
+                 if (eventType === 'released' && Math.abs(diffX) <= TAP_TOLERANCE && Math.abs(diffY) <= TAP_TOLERANCE) {
                      if (Math.abs(y - DOT_Y) <= R_TOUCH) {
                          let nearest = 0, best = Math.abs(x - dotX(0));
                          for (let i = 1; i < SETTING_COUNT; i++) {
@@ -1578,27 +1589,6 @@
                 else if (estelaRemaining === 0) triggerHaptic('DOBLE_PULSO');
             }
         }, 1000);
-
-        // 7. Prisma
-        let isPrismaActive = false;
-
-        function drawPrisma() {
-            ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
-
-            // Un prisma flotante mientras el simulador no genera el QR real.
-            ctx.fillStyle = ROLE.Accent;
-            ctx.beginPath(); ctx.moveTo(CX, CY - R_CONTROL);
-            ctx.lineTo(CX - R_CONTROL, Y_PHI_MAJOR);
-            ctx.lineTo(CX + R_CONTROL, Y_PHI_MAJOR); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = ROLE.Highlight;
-            ctx.beginPath(); ctx.moveTo(CX, CY - R_DETAIL);
-            ctx.lineTo(CX - R_DETAIL, CY + R_DETAIL);
-            ctx.lineTo(CX + R_DETAIL, CY + R_DETAIL); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = ROLE.Structure;
-            ctx.beginPath(); ctx.arc(CX, CY, R_MICRO, 0, Math.PI * 2); ctx.fill();
-
-            drawAppFrame('PRISMA', 'ESCANEA PARA ABRIR', ROLE.Accent);
-        }
 
         function renderLoop() {
             ctx.fillStyle = ROLE.Surface; ctx.fillRect(0, 0, W, H);
