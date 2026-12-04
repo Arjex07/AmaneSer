@@ -79,6 +79,24 @@ private:
     uint32_t minutesPerPoint;      // 0 mientras no hay medida suficiente
     bool lowBatteryNotified;  // aviso ya dado en esta descarga
     uint32_t lowBatteryNoticeUntil;
+
+    // --- registrador offline de descarga real (sin USB) -----------------
+    struct BatteryLogSample {
+        uint32_t elapsedSec;
+        uint16_t vbatMv;
+        int8_t levelPct;
+        uint8_t flags;  // bit0: sleeping, bit1: wifi_off, bit2: ble_on, bit3: cpu<=80MHz
+    };
+    static constexpr uint16_t BAT_LOG_MAX = 240;  // 12 h @ 3 min/muestra (1920 B en NVS)
+    BatteryLogSample batLog[BAT_LOG_MAX];
+    uint16_t batLogCount;
+    uint32_t batLogStartMs;
+    uint32_t batLogLastAt;
+    bool batLogWasOnUsb;
+
+    void recordDischargeSample(uint32_t nowMs);
+    void dumpDischargeLog();
+    void clearDischargeLog();
     // Ultima entrada del usuario (toque o boton). Mientras esta reciente la
     // interfaz se dibuja a ritmo rapido aunque la app no anime nada.
     uint32_t lastInteractionAt;

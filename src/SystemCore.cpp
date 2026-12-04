@@ -90,6 +90,7 @@ SystemCore::SystemCore()
       lowBatteryActive(false),
       dischargeAnchorLevel(-1), dischargeAnchorAt(0), minutesPerPoint(0),
       lowBatteryNotified(false), lowBatteryNoticeUntil(0),
+      batLog{}, batLogCount(0), batLogStartMs(0), batLogLastAt(0), batLogWasOnUsb(true),
       lastInteractionAt(0), smoothedFrameMicros(33000), autoSleepMs(30000),
       tileHash{}, forceFullPush(true), pushedBytes(0), peakPushedBytes(0),
       reportedPushedBytes(0), lastBatterySampleAt(0), frameBudgetLoggedAt(0),
@@ -458,6 +459,13 @@ void SystemCore::begin() {
   startTimeSync();
 
   preferences.begin("amaneser", false);
+  const size_t savedBatLogBytes = preferences.getBytesLength("bat_log");
+  if (savedBatLogBytes >= sizeof(BatteryLogSample) &&
+      savedBatLogBytes <= sizeof(batLog) &&
+      (savedBatLogBytes % sizeof(BatteryLogSample)) == 0) {
+    preferences.getBytes("bat_log", batLog, savedBatLogBytes);
+    batLogCount = static_cast<uint16_t>(savedBatLogBytes / sizeof(BatteryLogSample));
+  }
   // El ajuste sobrevive al reinicio; 15 s es el valor optimizado de fabrica.
   autoSleepMs = preferences.getUShort("autosleep", 15) * 1000UL;
   baseBrightness = preferences.getUChar("brightness", AmaneSerUI::BRIGHT_BASE);
@@ -728,6 +736,26 @@ void SystemCore::updateBattery() {
                         : AmaneSerUI::approach(batteryFiltered, sample, 0.18f);
   batteryLevel = static_cast<int8_t>(lroundf(batteryFiltered));
 
+  // --- registrador offline de descarga real (solo desconectado) --------
+  const bool onUsbPower = (vbusVoltageMv >= 4000 || batteryCharging || batteryChargeFull);
+  if (onUsbPower) {
+    batLogWasOnUsb = true;
+  } else {
+    if (batLogWasOnUsb) {
+      batLogCount = 0;
+      batLogStartMs = now;
+      batLogLastAt = 0;
+      batLogWasOnUsb = false;
+      recordDischargeSample(now);
+    } else if (batLogCount == 0) {
+      batLogStartMs = now;
+      batLogLastAt = 0;
+      recordDischargeSample(now);
+    } else if (now - batLogLastAt >= 180000UL) {
+      recordDischargeSample(now);
+    }
+  }
+
   // --- cronometro de descarga adaptativo ------------------------------
   if (batteryCharging || batteryChargeFull) {
     dischargeAnchorLevel = -1;
@@ -774,6 +802,47 @@ void SystemCore::updateBattery() {
       playHaptic(CRESCENDO);
     }
   }
+}
+
+void SystemCore::recordDischargeSample(uint32_t nowMs) {
+  if (batLogCount >= BAT_LOG_MAX) return;
+  uint8_t flags = 0;
+  if (isSleeping) flags |= 0x01;
+  if (radioSuspended) flags |= 0x02;
+  if (bleActive) flags |= 0x04;
+  if (getCpuFrequencyMhz() <= 80) flags |= 0x08;
+  batLog[batLogCount++] = {
+      (nowMs - batLogStartMs) / 1000UL,
+      batteryVoltageMv,
+      batteryLevel,
+      flags};
+  batLogLastAt = nowMs;
+  preferences.putBytes("bat_log", batLog, batLogCount * sizeof(BatteryLogSample));
+}
+
+void SystemCore::dumpDischargeLog() {
+  Serial.printf("[AmaneSer DUMP_BEGIN] count=%u\n", static_cast<unsigned>(batLogCount));
+  Serial.println("elapsed_s,vbat_mv,level_pct,sleeping,wifi_off,ble_on,cpu_mhz");
+  for (uint16_t i = 0; i < batLogCount; ++i) {
+    const BatteryLogSample& s = batLog[i];
+    Serial.printf("%lu,%u,%d,%u,%u,%u,%u\n",
+                  static_cast<unsigned long>(s.elapsedSec),
+                  static_cast<unsigned>(s.vbatMv),
+                  static_cast<int>(s.levelPct),
+                  (s.flags & 0x01) ? 1u : 0u,
+                  (s.flags & 0x02) ? 1u : 0u,
+                  (s.flags & 0x04) ? 1u : 0u,
+                  (s.flags & 0x08) ? 80u : 240u);
+  }
+  Serial.println("[AmaneSer DUMP_END]");
+}
+
+void SystemCore::clearDischargeLog() {
+  batLogCount = 0;
+  batLogStartMs = 0;
+  batLogLastAt = 0;
+  preferences.remove("bat_log");
+  Serial.println("[AmaneSer DUMP_CLEARED]");
 }
 
 int8_t SystemCore::getBatteryLevel() const { return batteryLevel; }
@@ -847,6 +916,10 @@ void SystemCore::loop() {
                     isSleeping ? 1 : 0, radioSuspended ? 1 : 0, bleActive ? 1 : 0,
                     getCpuFrequencyMhz(), static_cast<long>(getBatteryMinutesLeft()),
                     static_cast<unsigned long>(millis() / 1000UL));
+    } else if (c == 'd' || c == 'D') {
+      dumpDischargeLog();
+    } else if (c == 'c' || c == 'C') {
+      clearDischargeLog();
     } else if (c == 'w' || c == 'W') {
       if (isSleeping) sleepDevice(false);
     }

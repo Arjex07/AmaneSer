@@ -1038,6 +1038,12 @@
         }
       });
 
+      const qs = currentLang === 'en' ? '?lang=en' : '?lang=es';
+      document.querySelectorAll('a[href^="index.html"], a[href^="simulator.html"]').forEach((a) => {
+        const base = a.getAttribute('href').split('?')[0];
+        a.setAttribute('href', base + qs);
+      });
+
       renderCrown();
       updateWatchCenter();
       renderAppsGrid();
