@@ -987,9 +987,10 @@
         let estelaConnected = true, estelaBlackScreen = false, estelaShowHelp = false;
         let estelaLeftPressed = false, estelaRightPressed = false;
         let estelaPresetIdx = 2, estelaTimerRunning = false, estelaRemaining = 20 * 60;
-        // 6. Flujo v2 (STOPWATCH-FluidBox + Acuarela)
+        // 6. Flujo v2 (STOPWATCH-FluidBox + Acuarela wet-on-wet)
         let flujoMode = 'FLUIDBOX'; // FLUIDBOX | WATERCOLOR
         let flujoX = CX, flujoY = CY, flujoColorIdx = 0, flujoFirstFrame = true;
+        let flujoLastStampX = CX, flujoLastStampY = CY, flujoHasPaint = false, flujoPenDown = true, flujoWashSeed = 0;
         let flujoModeLabelUntil = 0, flujoColorLabelUntil = 0;
         let flujoParticles = [];
         {
@@ -2731,41 +2732,65 @@
             } else {
                 if (flujoFirstFrame) {
                     flujoCtxOff.fillStyle = ROLE.Surface;
-                    flujoCtxOff.fillRect(0, 0, W, H); flujoFirstFrame = false;
+                    flujoCtxOff.fillRect(0, 0, W, H);
+                    flujoFirstFrame = false;
+                    flujoHasPaint = false;
+                    flujoX = CX; flujoY = CY;
+                    flujoLastStampX = CX; flujoLastStampY = CY;
                 }
-                flujoX += (imu.accelX * -15.0); flujoY += (imu.accelY * 15.0);
+                const ax = Math.abs(imu.accelX) > 0.06 ? imu.accelX : 0;
+                const ay = Math.abs(imu.accelY) > 0.06 ? imu.accelY : 0;
+                flujoX += (ax * -9.0); flujoY += (ay * 9.0);
                 const ox = flujoX - CX, oy = flujoY - CY;
                 const dist = Math.hypot(ox, oy);
                 if (dist > R_HERO && dist > 0) {
                     flujoX = CX + (ox / dist) * R_HERO;
                     flujoY = CY + (oy / dist) * R_HERO;
                 }
-                const speed = Math.hypot(imu.accelX, imu.accelY) * 15;
-                const speedNorm = Math.min(speed / 15, 1);
-                const baseR = Math.max(4, R_TOUCH * (1.28 - speedNorm * 0.62));
-                const phase = Date.now() * 0.004;
-                // Veladura translucida con contorno organico + anillo de pigmento (acuarela real)
-                flujoCtxOff.save();
-                flujoCtxOff.beginPath();
-                const lobes = 24;
-                for (let k = 0; k <= lobes; k++) {
-                    const a = (k / lobes) * Math.PI * 2;
-                    const r = baseR * (1 + 0.14 * Math.sin(a * 3 + phase) + 0.09 * Math.cos(a * 5 - phase * 1.3));
-                    const px = flujoX + Math.cos(a) * r;
-                    const py = flujoY + Math.sin(a) * r;
-                    if (k === 0) flujoCtxOff.moveTo(px, py);
-                    else flujoCtxOff.lineTo(px, py);
+                const stepDist = Math.hypot(flujoX - flujoLastStampX, flujoY - flujoLastStampY);
+                if (flujoPenDown && (!flujoHasPaint || stepDist >= 6.5)) {
+                    const speed = Math.hypot(ax, ay);
+                    const baseR = Math.max(10, R_TOUCH * (1.35 - Math.min(speed, 1) * 0.55));
+                    const phase = (++flujoWashSeed) * 0.73;
+                    const hex = colors[flujoColorIdx];
+                    const cr = parseInt(hex.slice(1, 3), 16);
+                    const cg = parseInt(hex.slice(3, 5), 16);
+                    const cb = parseInt(hex.slice(5, 7), 16);
+                    flujoCtxOff.save();
+                    flujoCtxOff.beginPath();
+                    const lobes = 28;
+                    for (let k = 0; k <= lobes; k++) {
+                        const a = (k / lobes) * Math.PI * 2;
+                        const r = baseR * (1 + 0.16 * Math.sin(a * 3 + phase) + 0.10 * Math.cos(a * 5 - phase * 1.3));
+                        const px = flujoX + Math.cos(a) * r;
+                        const py = flujoY + Math.sin(a) * r;
+                        if (k === 0) flujoCtxOff.moveTo(px, py);
+                        else flujoCtxOff.lineTo(px, py);
+                    }
+                    flujoCtxOff.closePath();
+                    const grad = flujoCtxOff.createRadialGradient(flujoX, flujoY, 0, flujoX, flujoY, baseR * 1.24);
+                    grad.addColorStop(0.0, `rgba(${cr},${cg},${cb},0.16)`);
+                    grad.addColorStop(0.65, `rgba(${cr},${cg},${cb},0.10)`);
+                    grad.addColorStop(0.86, `rgba(${cr},${cg},${cb},0.24)`);
+                    grad.addColorStop(1.0, `rgba(${cr},${cg},${cb},0.0)`);
+                    flujoCtxOff.fillStyle = grad;
+                    flujoCtxOff.fill();
+                    flujoCtxOff.restore();
+                    flujoLastStampX = flujoX;
+                    flujoLastStampY = flujoY;
+                    flujoHasPaint = true;
                 }
-                flujoCtxOff.closePath();
-                flujoCtxOff.fillStyle = colors[flujoColorIdx];
-                flujoCtxOff.globalAlpha = 0.15;
-                flujoCtxOff.fill();
-                flujoCtxOff.strokeStyle = colors[flujoColorIdx];
-                flujoCtxOff.lineWidth = 2.5;
-                flujoCtxOff.globalAlpha = 0.22;
-                flujoCtxOff.stroke();
-                flujoCtxOff.restore();
                 ctx.drawImage(flujoCanvasOffscreen, 0, 0);
+                // Cursor discreto del pincel (identico al firmware)
+                ctx.strokeStyle = colors[flujoColorIdx];
+                ctx.globalAlpha = flujoPenDown ? 0.85 : 0.35;
+                ctx.lineWidth = STROKE_FINE;
+                ctx.beginPath(); ctx.arc(flujoX, flujoY, R_TOUCH, 0, Math.PI * 2); ctx.stroke();
+                if (flujoPenDown) {
+                    ctx.fillStyle = colors[flujoColorIdx];
+                    ctx.beginPath(); ctx.arc(flujoX, flujoY, STROKE_STRONG, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
             }
 
             for (let i = 0; i < 3; i++) {

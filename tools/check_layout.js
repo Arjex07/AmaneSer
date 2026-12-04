@@ -182,6 +182,7 @@ function makeCtx() {
     },
     strokeText() {}, clip() {}, drawImage() {},
     createLinearGradient() { return { addColorStop() {} }; },
+    createRadialGradient() { return { addColorStop() {} }; },
     setTransform() { m = M.id(); }, resetTransform() { m = M.id(); },
     get canvas() { return { width: 466, height: 466 }; }
   };
