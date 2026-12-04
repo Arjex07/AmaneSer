@@ -3,7 +3,7 @@
 > **Radio *Zero-Idle* · Renderizador Diferencial FNV-1a · Proporción Áurea en `static_assert` · 10 Apps Autónomas**  
 > Sistema operativo autónomo para el **M5Stack StopWatch (C152 · 466×466 AMOLED · 450 mAh)** sin dependencia de proxy en PC.
 
-🌐 **Portal Interactivo y Web Flasher 1-Clic:** [https://arjex07.github.io/AmaneSer/](https://arjex07.github.io/AmaneSer/) (**ESP Web Tools** + [Simulador en vivo `ES/EN`](https://arjex07.github.io/AmaneSer/simulator.html)).  
+🌐 **Portal Interactivo y Web Flasher 1-Clic:** [https://arjex07.github.io/AmaneSer/](https://arjex07.github.io/AmaneSer/) (**ESP Web Tools** · [Infografía Interactiva](https://arjex07.github.io/AmaneSer/infografia.html) · [Simulador en vivo `ES/EN`](https://arjex07.github.io/AmaneSer/simulator.html)).  
 🇬🇧 **English Contest README:** Ver [`README.md`](README.md).
 
 ---
