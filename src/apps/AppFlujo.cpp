@@ -222,14 +222,58 @@ void AppFlujo::stampPaint(M5Canvas* target) {
         AmaneSerUI::color(AmaneSerUI::PaletteColor::Danger)
     };
     const uint16_t color = palette[colorActivo];
-    const int x = lroundf(pincelX);
-    const int y = lroundf(pincelY);
+    const int cx = lroundf(pincelX);
+    const int cy = lroundf(pincelY);
 
     const float speed = hypotf(velocityX, velocityY);
-    const float spread =
-        1.0f - constrain(speed / MAX_BRUSH_SPEED, 0.0f, 1.0f) * 0.45f;
-    target->fillSmoothCircle(
-        x, y, max(1, static_cast<int>(BRUSH_MIDDLE_RADIUS * spread)), color);
+    const float speedNorm = constrain(speed / MAX_BRUSH_SPEED, 0.0f, 1.0f);
+    // Acuarela real: al moverse lento el agua se expande (sangrado); rapido se afina.
+    const float baseR = BRUSH_MIDDLE_RADIUS * (1.28f - speedNorm * 0.62f);
+    const int maxR = max(4, static_cast<int>(ceilf(baseR * 1.24f)));
+
+    // Fase pseudoaleatoria por trazo para bordes organicos sin repeticion rigida
+    static uint32_t washSeed = 0;
+    const float phase = static_cast<float>(++washSeed) * 0.73f;
+
+    const int x0 = max(0, cx - maxR);
+    const int x1 = min(AmaneSerUI::WIDTH - 1, cx + maxR);
+    const int y0 = max(0, cy - maxR);
+    const int y1 = min(AmaneSerUI::HEIGHT - 1, cy + maxR);
+
+    for (int py = y0; py <= y1; ++py) {
+        const float dy = static_cast<float>(py - cy);
+        for (int px = x0; px <= x1; ++px) {
+            const float dx = static_cast<float>(px - cx);
+            const float dist2 = dx * dx + dy * dy;
+            if (dist2 > static_cast<float>(maxR * maxR)) continue;
+
+            const float dist = sqrtf(dist2);
+            const float ang = atan2f(dy, dx);
+            const float lobe = 1.0f + 0.14f * sinf(ang * 3.0f + phase) +
+                               0.09f * cosf(ang * 5.0f - phase * 1.3f);
+            const float effR = baseR * lobe;
+            if (dist > effR) continue;
+
+            const float u = dist / effR;  // 0 en el centro -> 1 en el borde humedo
+            // Veladura translucida (mezcla real de pigmentos wet-on-wet)
+            float alpha = 0.13f + 0.10f * (1.0f - u);
+            // Anillo de pigmento en el borde (watercolor bloom)
+            if (u > 0.70f) {
+                const float tEdge = (u - 0.70f) / 0.30f;
+                alpha += 0.13f * sinf(tEdge * static_cast<float>(M_PI));
+            }
+            // Grano sutil de papel humedo
+            const uint32_t h = (static_cast<uint32_t>(px) * 73856093u) ^
+                               (static_cast<uint32_t>(py) * 19349663u);
+            const float grain = 0.85f + static_cast<float>(h & 15u) * (0.30f / 15.0f);
+            alpha = constrain(alpha * grain, 0.04f, 0.38f);
+
+            const uint16_t bg = target->readPixel(px, py);
+            const uint16_t blended = AmaneSerUI::blend(bg, color, alpha);
+            target->drawPixel(px, py, blended);
+        }
+    }
+
     lastStampX = pincelX;
     lastStampY = pincelY;
     lastStampAt = millis();

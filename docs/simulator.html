@@ -2741,11 +2741,30 @@
                     flujoY = CY + (oy / dist) * R_HERO;
                 }
                 const speed = Math.hypot(imu.accelX, imu.accelY) * 15;
-                const spread = 1 - Math.min(speed / 15, 1) * 0.45;
-                flujoCtxOff.fillStyle = colors[flujoColorIdx];
+                const speedNorm = Math.min(speed / 15, 1);
+                const baseR = Math.max(4, R_TOUCH * (1.28 - speedNorm * 0.62));
+                const phase = Date.now() * 0.004;
+                // Veladura translucida con contorno organico + anillo de pigmento (acuarela real)
+                flujoCtxOff.save();
                 flujoCtxOff.beginPath();
-                flujoCtxOff.arc(flujoX, flujoY, Math.max(1, R_TOUCH * spread), 0, Math.PI * 2);
+                const lobes = 24;
+                for (let k = 0; k <= lobes; k++) {
+                    const a = (k / lobes) * Math.PI * 2;
+                    const r = baseR * (1 + 0.14 * Math.sin(a * 3 + phase) + 0.09 * Math.cos(a * 5 - phase * 1.3));
+                    const px = flujoX + Math.cos(a) * r;
+                    const py = flujoY + Math.sin(a) * r;
+                    if (k === 0) flujoCtxOff.moveTo(px, py);
+                    else flujoCtxOff.lineTo(px, py);
+                }
+                flujoCtxOff.closePath();
+                flujoCtxOff.fillStyle = colors[flujoColorIdx];
+                flujoCtxOff.globalAlpha = 0.15;
                 flujoCtxOff.fill();
+                flujoCtxOff.strokeStyle = colors[flujoColorIdx];
+                flujoCtxOff.lineWidth = 2.5;
+                flujoCtxOff.globalAlpha = 0.22;
+                flujoCtxOff.stroke();
+                flujoCtxOff.restore();
                 ctx.drawImage(flujoCanvasOffscreen, 0, 0);
             }
 

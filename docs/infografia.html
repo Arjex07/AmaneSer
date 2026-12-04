@@ -253,7 +253,7 @@
 
           <div class="rounded-2xl bg-panel border border-white/10 p-4 sm:p-5 flex flex-col justify-between">
             <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400" data-i18n="m4Label">QA Automatizado</span>
-            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-mono">70 / 70</div>
+            <div class="mt-2 text-2xl sm:text-3xl font-extrabold text-white font-mono">74 / 74</div>
             <p class="mt-1.5 text-xs text-zinc-400" data-i18n="m4Sub">Pantallas ES+EN sin traslapes · WCAG ≥ 4.5:1</p>
           </div>
 
@@ -358,7 +358,7 @@
             <div class="rounded-2xl bg-black/50 border border-white/10 p-4">
               <div class="font-mono text-xs text-celeste mb-1" data-i18n="archP4Title">Suite QA y Benchmark</div>
               <p class="text-xs text-zinc-400 leading-relaxed" data-i18n="archP4Desc">
-                Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (70 pantallas) y telemetría de descarga en CSV/SVG.
+                Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (74 pantallas) y telemetría de descarga en CSV/SVG.
               </p>
             </div>
           </div>
@@ -572,14 +572,14 @@
         es: {
           role: 'Fluidos + Acuarela',
           short1: 'Física FLIP/PIC · IMU 6-axis',
-          short2: 'Acuarela (BtnB) · Reposo 30s',
-          desc: '420 partículas hidrodinámicas en vasija circular guiadas por el BMI270, modo acuarela y auto-reposo.'
+          short2: 'Acuarela wet-on-wet · Reposo 30s',
+          desc: '420 partículas hidrodinámicas en vasija circular con BMI270 y acuarela translúcida con mezcla real de pigmentos.'
         },
         en: {
           role: 'FLIP Fluid + Watercolor',
           short1: '420 particles · 6-axis IMU',
-          short2: 'Watercolor (BtnB) · 30s sleep',
-          desc: 'Real-time FLIP/PIC fluid simulation in a circular vessel guided by BMI270, plus Watercolor mode.'
+          short2: 'Wet-on-wet watercolor · 30s sleep',
+          desc: '420-particle FLIP/PIC fluid solver driven by BMI270 plus translucent wet-on-wet pigment-blending watercolor.'
         }
       },
       {
@@ -628,15 +628,15 @@
         metric: 'SENSOR→WEB→DEMO',
         es: {
           role: 'Monitor Ambiental',
-          short1: 'Open-Meteo + Geo IP única',
-          short2: 'Caché RTC 20m · WIFI_OFF',
-          desc: 'Cascada de 3 niveles (Sensor local → Open-Meteo HTTPS → Demo offline) con corte inmediato de radio.'
+          short1: 'TEMP/HUM/IAQ · Vista detalle',
+          short2: 'eCO₂/Moho/Fuga · PM2.5 · NVS',
+          desc: 'Cascada 3 niveles (KAL-MONITOR → Open-Meteo → Demo), arcos proporcionales, doble vista y caché NVS.'
         },
         en: {
           role: 'Air & Weather Cascade',
-          short1: 'Open-Meteo + 1-time IP geo',
-          short2: '20m RTC cache · WIFI_OFF',
-          desc: '3-tier cascade (Local Sensor → Open-Meteo HTTPS → Offline Demo) with instant radio shutdown.'
+          short1: 'TEMP/HUM/IAQ · Detail view',
+          short2: 'eCO₂/Mold/Leak · PM2.5 · NVS',
+          desc: '3-tier cascade (KAL-MONITOR → Open-Meteo → Demo), proportional arcs, detail view & NVS cache.'
         }
       },
       {
@@ -730,7 +730,7 @@
         archP3Title: 'Motor Diferencial FNV-1a',
         archP3Desc: 'Divide el panel CO5300 en teselas y solo redibuja las que cambian su hash, eliminando parpadeos y ahorrando energía en AMOLED.',
         archP4Title: 'Suite QA y Benchmark',
-        archP4Desc: 'Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (70 pantallas) y telemetría de descarga en CSV/SVG.',
+        archP4Desc: 'Verificación automática de contraste WCAG (11/11), paridad C++↔HTML (49 constantes), layout (74 pantallas) y telemetría de descarga en CSV/SVG.',
         secDesignEyebrow: 'Lenguaje simbólico y sensorial',
         secDesignTitle: 'Detalles que convierten código en calma',
         d1Title: 'Proporción Áurea (1.618)',
@@ -796,7 +796,7 @@
         archP3Title: 'FNV-1a Differential Renderer',
         archP3Desc: 'Splits the CO5300 panel into tiles and redraws only changed hashes, preventing flicker and saving AMOLED power.',
         archP4Title: 'QA Suite & Battery Benchmark',
-        archP4Desc: 'Automated WCAG contrast checks (11/11), C++↔HTML parity (49 constants), layout verification (70 screens) & CSV/SVG discharge telemetry.',
+        archP4Desc: 'Automated WCAG contrast checks (11/11), C++↔HTML parity (49 constants), layout verification (74 screens) & CSV/SVG discharge telemetry.',
         secDesignEyebrow: 'Symbolic & sensory language',
         secDesignTitle: 'Details that turn code into calm',
         d1Title: 'Golden Ratio (1.618)',
