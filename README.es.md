@@ -43,7 +43,7 @@ Los nombres no describen botones ni categorías técnicas; nombran estados del d
 
 ### 4. Los detalles que sostienen la historia
 En AmaneSer OS 2.0, los detalles estéticos no son decoración pegada encima del código; son la forma en que el reloj convierte matemáticas e ingeniería en calma tangible:
-* **La proporción áurea (φ) como descanso visual:** Toda la geometría radial del sistema sigue la proporción áurea (φ), verificada en tiempo de compilación (`static_assert`) y auditada automáticamente en **70 pantallas bilingües (`ES` + `EN`)**. El ojo humano reconoce esas proporciones como algo natural —las mismas de la relojería clásica o la naturaleza— y por eso la pantalla se lee sin esfuerzo ni fatiga visual.
+* **La proporción áurea (φ) como descanso visual:** Toda la geometría radial del sistema sigue la proporción áurea (φ), verificada en tiempo de compilación (`static_assert`) y auditada automáticamente en **74 pantallas bilingües (`ES` + `EN`)**. El ojo humano reconoce esas proporciones como algo natural —las mismas de la relojería clásica o la naturaleza— y por eso la pantalla se lee sin esfuerzo ni fatiga visual.
 * **El reloj de sol interactivo:** Los relojes digitales suelen fragmentar el día en minutos ansiosos y aislados. El reloj de sol en *Alba* te devuelve la noción del arco completo de la jornada: no solo ves qué hora es, sino cuánta luz queda y en qué tramo del día estás parado.
 * **El halcón en la hora en punto:** En lugar de un pitido mecánico o una alerta intrusiva, cada cambio de hora —o cuando tocas el cielo superior— cruza la silueta de un halcón sobre la luz dorada. Es un gesto mínimo y poético: un recordatorio silencioso para levantar la vista del escritorio, tomar perspectiva y notar el paso del tiempo.
 * **Melodías Fibonacci y háptica orgánica:** El sonido y el tacto siguen ritmos naturales, nunca alarmas estridentes. Las melodías construidas sobre relaciones de Fibonacci acompañan el despertar con un ascenso amable, mientras que los patrones hápticos imitan sensaciones físicas reconocibles: un latido al cerrar una meditación, un cuenco al terminar de respirar, o el trinquete mecánico de la ruleta bajo los dedos.
@@ -92,10 +92,10 @@ python3 tools/benchmark_battery.py plot bench.csv --out docs/battery_benchmark.s
 | **3** | **`MEDITAR`** | App independiente (`5 / 20 / 40 min`, persistido en NVS) con eclipse a `80 MHz` y cierre háptico `LATIDO` |
 | **4** | **`RESPIRAR`** | App 100 % offline con 8 ritmos (`Calma` 1:4:2 y `Equilibrio` 1:1:1, NVS) y cierre `CUENCO` |
 | **5** | **`ESTELA`** | Clicker **BLE HID nativo** (`AmaneSer Estela`) + **Talk Timer** (`10..60 min`, avisos hápticos a 5 min / 1 min / `00:00` y overtime `+MM:SS`). **Botón B** o derecha avanza; abajo alterna pantalla negra (`'b'`) |
-| **6** | **`FLUJO`** | Simulador hidrodinámico **FLIP/PIC** en vasija circular (`R_HERO = 144 px`) con IMU 6 ejes y salpicaduras táctiles. **Botón B** alterna con modo Acuarela |
-| **7** | **`RULETA`** | Ruleta de decisiones (`2..12` divisiones, `SI/NO` en 2) con giro táctil tangencial, trinquete háptico por sector y giro aleatorio con **Botón B** |
-| **8** | **`NADIR`** | Nivel de burbuja IMU calibrable (tocar o **Botón B** fija el plano cero) |
-| **9** | **`AIRE`** | Monitor ambiental en cascada (`SENSOR` / `WEB` / `DEMO`) con caché RTC de 20 min. Tocar o **Botón B** fuerza refresco |
+| **6** | **`FLUJO`** | Simulador hidrodinámico **FLIP/PIC** en vasija circular (`R_HERO = 144 px`) con IMU 6 ejes y salpicaduras táctiles. **Botón B** alterna con **Acuarela real** translúcida (*wet-on-wet*) |
+| **7** | **`RULETA`** | Ruleta de decisiones (`2..12` divisiones, `SÍ/NO` ↔ `YES/NO` en 2) con giro táctil tangencial, trinquete háptico por sector y giro aleatorio con **Botón B** |
+| **8** | **`NADIR`** | Nivel de burbuja IMU calibrable en `±0.75°` (tocar o **Botón B** fija el plano cero) |
+| **9** | **`AIRE`** | Monitor ambiental en cascada (`KAL-MONITOR V17` Cardputer + Bosch BME688 → Open-Meteo HTTPS → `DEMO`), arcos proporcionales, doble vista con toque (`eCO₂`/Moho/Fuga o `PM2.5`/`PM10`) y caché RTC + NVS de 20 min. **Botón B** fuerza refresco |
 | **10** | **`SISTEMA`** | Portal cautivo (`192.168.4.1`: Wi-Fi cifrado AES-256-CBC + Lat/Lon + URL `KAL-MONITOR`), Fecha/Hora, Brillo (`SUAVE/NORMAL/ALTO`), Auto-apagado (`15/30/60 s`), Modo Noche, Melodía y Batería |
 
 Las antiguas apps dependientes de PC (`AppOnda` y `AppFugaz`) se conservan archivadas tras `#ifdef AMANESER_ENABLE_PC_APPS`.

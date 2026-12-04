@@ -43,7 +43,7 @@ The names do not describe buttons or technical categories; they name states of t
 
 ### 4. Craft Details That Anchor the Story
 In AmaneSer OS 2.0, aesthetics are not decoration layered on top of code—they are how math and embedded engineering turn into tangible calm:
-* **Golden Ratio (φ) as visual rest:** Every radial dimension follows the golden ratio (φ), enforced at compile time (`static_assert`) and automatically audited across **70 bilingual screens (`ES` + `EN`)** for effortless readability.
+* **Golden Ratio (φ) as visual rest:** Every radial dimension follows the golden ratio (φ), enforced at compile time (`static_assert`) and automatically audited across **74 bilingual screens (`ES` + `EN`)** for effortless readability.
 * **Interactive Sundial:** Digital clocks fragment the day into anxious, isolated minutes. The sundial in *Alba* restores the full arc of daylight—showing not just what time it is, but where you stand in the day.
 * **Hourly Falcon Silhouette:** Instead of a mechanical beep, each turn of the hour—or a tap on the upper sky—glides a falcon silhouette across the golden light: a quiet, poetic cue to look up from the desk.
 * **Fibonacci Melodies & Organic Haptics:** Sound and touch follow natural intervals rather than harsh alarms—Fibonacci wake melodies paired with recognizable tactile metaphors (a heartbeat closing meditation, a singing bowl ending breathwork, a mechanical ratchet on the decision wheel).
@@ -75,7 +75,7 @@ AmaneSer OS 2.0 is engineered from the ground up around deterministic hardware p
 Every firmware and simulator change is gated by three automated static/geometric verifiers:
 * `python3 tools/check_contrast.py` — Validates all 11 permitted role/surface pairs exceed **WCAG AA 4.5:1** (`21.00:1` to `4.78:1`), forbidding low-contrast structural roles (`Structure`, `Ember`) from ever carrying text.
 * `python3 tools/check_parity.py` — Verifies 100% parity across all **49 numeric constants** and **10 semantic color roles** between C++ (`include/AmaneSerUI.h`) and the Web Simulator (`amaneser_simulator.html`).
-* `node tools/check_layout.js` — Executes the simulator on an instrumented canvas using exact glyph advance tables parsed directly from `include/fonts/Jost_*.h`, verifying **70 screens (`35` scenes × `ES`/`EN`)** for glyph-vs-glyph, glyph-vs-shape, glyph-vs-stroke collisions, circular bezel containment, and zero fractional font shrinking.
+* `node tools/check_layout.js` — Executes the simulator on an instrumented canvas using exact glyph advance tables parsed directly from `include/fonts/Jost_*.h`, verifying **74 screens (`37` scenes × `ES`/`EN`)** for glyph-vs-glyph, glyph-vs-shape, glyph-vs-stroke collisions, circular bezel containment, and zero fractional font shrinking.
 
 ---
 
@@ -88,10 +88,10 @@ Every firmware and simulator change is gated by three automated static/geometric
 | **3** | `72°` | **`MEDITAR`** | Standalone mindfulness eclipse (`5 / 20 / 40 min`, NVS persisted, `LATIDO` closure) |
 | **4** | `108°` | **`RESPIRAR`** | 100% offline guided breathing (`Calma` 1:4:2 & `Equilibrio` 1:1:1, `CUENCO` closure) |
 | **5** | `144°` | **`ESTELA`** | Native **NimBLE HID** presentation clicker (`KEY_RIGHT`/`KEY_LEFT`/`'b'`) + haptic **Talk Timer** (`10..60 min` + `+MM:SS` overtime) |
-| **6** | `180°` | **`FLUJO`** | Real-time 420-particle **FLIP/PIC** circular fluid solver (6-axis IMU + touch splashes + 30 s stillness auto-sleep) & Watercolor mode (`BtnB`) |
-| **7** | `216°` | **`RULETA`** | Configurable `2–12` division Decision Wheel (`SI/NO` on 2), tangential touch spin physics & per-sector haptic ratchet |
-| **8** | `252°` | **`NADIR`** | Calibratable 2-axis IMU precision bubble level |
-| **9** | `288°` | **`AIRE`** | Zero-dead-screen environmental cascade: **1. `SENSOR`** (`KAL-MONITOR`, 2.5 s) → **2. `WEB`** (Open-Meteo HTTPS + one-time IP geolocation) → **3. `DEMO`** offline, with 20-min RTC cache & instant `WIFI_OFF` |
+| **6** | `180°` | **`FLUJO`** | Real-time 420-particle **FLIP/PIC** circular fluid solver (6-axis IMU + touch splashes + 30 s stillness auto-sleep) & translucent wet-on-wet **Watercolor** mode (`BtnB`) |
+| **7** | `216°` | **`RULETA`** | Configurable `2–12` division Decision Wheel (`SI/NO` ↔ `YES/NO` on 2), tangential touch spin physics & per-sector haptic ratchet |
+| **8** | `252°` | **`NADIR`** | Calibratable 2-axis IMU precision bubble level (`±0.75°`) |
+| **9** | `288°` | **`AIRE`** | Zero-dead-screen 3-tier cascade (**1. `SENSOR`** `KAL-MONITOR V17` Cardputer + Bosch BME688 → **2. `WEB`** Open-Meteo HTTPS + IP geo → **3. `DEMO`** offline), proportional arcs, `TAP` detail view (`eCO₂`/`Mold`/`Gas Leak` or `PM2.5`/`PM10`), 20-min RTC + NVS cache & instant `WIFI_OFF` |
 | **10** | `324°` | **`SISTEMA`** | Captive portal (`192.168.4.1` with AES-256-CBC Wi-Fi + Geo Lat/Lon), RTC Date/Time editor, Brightness (`89/144/233`), Auto-Sleep (`15/30/60 s`), Night Mode, Melodies & PMIC telemetry |
 
 ---
