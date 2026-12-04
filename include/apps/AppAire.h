@@ -29,12 +29,19 @@ private:
     float pm25;
     float pm10;
     int iaq;
+    int eco2;
+    uint8_t moldRisk;   // 0=BAJO, 1=MEDIO, 2=ALTO
+    bool gasLeak;
+    bool detailView;
+    bool nvsLoaded;
+    char locationName[24];
 
     volatile bool dataLoaded;
     volatile bool fetchInProgress;
     volatile bool fetchRequested;
     volatile bool networkBurstActive;
     volatile bool wifiReleasePending;
+    volatile bool gasAlertHapticPending;
     volatile AireState state;
     volatile DataSource source;
     AmaneSerUI::GestureTracker gestures;
@@ -46,7 +53,11 @@ private:
     void populateDemoData();
     bool isCacheFresh() const;
     void markCacheNow();
+    void loadCacheFromNvs();
+    void saveCacheToNvs() const;
     void startLiveBurst(bool forceRefresh);
+    void drawMainView(M5Canvas* canvas);
+    void drawDetailView(M5Canvas* canvas);
 
 public:
     explicit AppAire(SystemCore* sys);
@@ -61,6 +72,7 @@ public:
     // consulta; al recibir el JSON o pasar a DEMO devuelve false y apaga radio.
     bool needsNetwork() const override { return networkBurstActive; }
     bool isAnimating() const override {
-        return state == AireState::DISCOVERING || state == AireState::FETCHING;
+        return state == AireState::DISCOVERING || state == AireState::FETCHING ||
+               gasLeak;
     }
 };

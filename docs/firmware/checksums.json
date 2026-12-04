@@ -16,7 +16,7 @@
   },
   "firmware.bin": {
     "offset": "0x10000",
-    "bytes": 2099280,
-    "sha256": "fc137e155e6326bf3b9b7d049ffe8447a3afd8fca6f8689802fc2116dd9cb9b1"
+    "bytes": 2105552,
+    "sha256": "ac8f031546f171bc953b3bb12ef4b3b11d88345d955e7133dfa9ebdbf3584e83"
   }
 }

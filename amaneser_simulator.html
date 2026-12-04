@@ -1015,9 +1015,13 @@
         let ruletaLastSector = 0;
         // 8. Nadir
         let nadirX = CX, nadirY = CY, nadirWasLevel = false;
-        // 9. Aire (Cascada SENSOR -> WEB Open-Meteo -> DEMO)
-        let envTemp = 24.5, envHum = 45.2, envIaq = 85;
+        // 9. Aire (Cascada SENSOR -> WEB Open-Meteo -> DEMO + Vista Detalle)
+        let envTemp = 22.4, envHum = 48.0, envIaq = 42;
+        let envPm25 = 9.2, envPm10 = 18.5, envEco2 = 540;
+        let envMoldRisk = 0, envGasLeak = false;
+        let envLocation = 'OFICINA', envAgeMin = 4;
         let aireSource = 'SENSOR'; // SENSOR | WEB | DEMO
+        let aireDetailView = false;
         // 11. Prisma
         let qrIndex = 0, qrCanvases = [null, null];
         const qrData = [
@@ -1467,13 +1471,9 @@
                 if (eventType === 'pressed') {
                     imu.accelX = 0; imu.accelY = 0; triggerHaptic('CONFIRMACION');
                 }
-            } else if (currentAppIndex === 9) { // Aire (SENSOR -> WEB -> DEMO)
+            } else if (currentAppIndex === 9) { // Aire (TAP alterna Principal / Detalle)
                 if (eventType === 'pressed') {
-                    const order = ['SENSOR', 'WEB', 'DEMO'];
-                    aireSource = order[(order.indexOf(aireSource) + 1) % order.length];
-                    envTemp = (20 + Math.random() * 7).toFixed(1);
-                    envHum = (38 + Math.random() * 25).toFixed(1);
-                    envIaq = Math.floor(35 + Math.random() * 90);
+                    aireDetailView = !aireDetailView;
                     triggerHaptic('TICK_SUAVE');
                 }
             } else if (currentAppIndex === 10) { // Sistema
@@ -2552,46 +2552,110 @@
 
         }
 
+        function drawAireGaugeArc(cx, cy, radius, ratio, tint) {
+            const clamped = Math.max(0.04, Math.min(1, ratio));
+            ctx.fillStyle = tint; ctx.globalAlpha = 0.09;
+            ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.25;
+            ctx.strokeStyle = tint; ctx.lineWidth = STROKE_STRONG;
+            ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = tint; ctx.lineWidth = STROKE_STRONG;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamped);
+            ctx.stroke();
+        }
+
         function drawAire() {
             drawSignature('Currents');
 
-            const breath = (Math.sin(Date.now() / 400) + 1) / 2;
-            const iaqColor = envIaq > 150 ? ROLE.Danger
-                                          : (envIaq > 100 ? ROLE.Highlight : ROLE.Accent);
             const badgeColor = aireSource === 'SENSOR' ? ROLE.Success
                              : aireSource === 'WEB'    ? ROLE.Accent
                                                        : ROLE.OnSurfaceDim;
             drawText(aireSource, CX, Y_TOP, 'Caption', badgeColor);
 
-            // Dos medidores gemelos en las columnas áureas.
+            if (aireDetailView) {
+                if (aireSource === 'SENSOR') {
+                    const eco2Tint = envEco2 > 1400 ? ROLE.Danger
+                                   : envEco2 > 900  ? ROLE.Highlight : ROLE.Accent;
+                    drawTextTracked('eCO2', COL_LEFT, Y_TOP, 'Label', eco2Tint);
+                    drawAireGaugeArc(COL_LEFT, Y_PHI_MINOR, R_CONTROL, (envEco2 - 400) / 1600, eco2Tint);
+                    drawText(String(envEco2), COL_LEFT, Y_PHI_MINOR, 'Title', ROLE.OnSurface);
+                    drawText('PPM', COL_LEFT, Y_PHI_MINOR + R_DETAIL, 'Caption', eco2Tint);
+
+                    const rightTint = envGasLeak      ? ROLE.Danger
+                                    : envMoldRisk >= 2 ? ROLE.Danger
+                                    : envMoldRisk === 1 ? ROLE.Highlight : ROLE.Success;
+                    const rightLbl = envGasLeak ? tr('FUGA', 'LEAK') : tr('MOHO', 'MOLD');
+                    const rightVal = envGasLeak      ? tr('SI', 'YES')
+                                   : envMoldRisk >= 2 ? tr('ALTO', 'HIGH')
+                                   : envMoldRisk === 1 ? tr('MED', 'MED') : tr('BAJO', 'LOW');
+                    drawTextTracked(rightLbl, COL_RIGHT, Y_TOP, 'Label', rightTint);
+                    drawAireGaugeArc(COL_RIGHT, Y_PHI_MINOR, R_CONTROL,
+                        envGasLeak ? 1 : (envMoldRisk >= 2 ? 1 : (envMoldRisk === 1 ? 0.6 : 0.25)), rightTint);
+                    drawText(rightVal, COL_RIGHT, Y_PHI_MINOR, 'Label', ROLE.OnSurface);
+                    drawText('BME688', COL_RIGHT, Y_PHI_MINOR + R_DETAIL, 'Caption', rightTint);
+                } else {
+                    const pm25Tint = envPm25 > 35 ? ROLE.Danger : (envPm25 > 12 ? ROLE.Highlight : ROLE.Success);
+                    const pm10Tint = envPm10 > 100 ? ROLE.Danger : (envPm10 > 45 ? ROLE.Highlight : ROLE.Accent);
+                    drawTextTracked('PM2.5', COL_LEFT, Y_TOP, 'Label', pm25Tint);
+                    drawAireGaugeArc(COL_LEFT, Y_PHI_MINOR, R_CONTROL, envPm25 / 75, pm25Tint);
+                    drawText(Number(envPm25).toFixed(1), COL_LEFT, Y_PHI_MINOR, 'Title', ROLE.OnSurface);
+                    drawText('UG/M3', COL_LEFT, Y_PHI_MINOR + R_DETAIL, 'Caption', pm25Tint);
+
+                    drawTextTracked('PM10', COL_RIGHT, Y_TOP, 'Label', pm10Tint);
+                    drawAireGaugeArc(COL_RIGHT, Y_PHI_MINOR, R_CONTROL, envPm10 / 150, pm10Tint);
+                    drawText(Number(envPm10).toFixed(1), COL_RIGHT, Y_PHI_MINOR, 'Title', ROLE.OnSurface);
+                    drawText('UG/M3', COL_RIGHT, Y_PHI_MINOR + R_DETAIL, 'Caption', pm10Tint);
+                }
+
+                const locLine = envGasLeak ? tr('ALERTA FUGA GAS', 'GAS LEAK ALERT')
+                              : (aireSource === 'WEB' ? 'SANTIAGO' : (aireSource === 'DEMO' ? 'DEMO' : envLocation));
+                drawText(locLine, CX, Y_LOWER - R_MICRO, 'Label', envGasLeak ? ROLE.Danger : ROLE.OnSurface, R_HERO * 2);
+                const ageStr = aireSource === 'DEMO'
+                    ? tr('SIMULACION OFFLINE', 'OFFLINE SIMULATION')
+                    : tr(`HACE ${envAgeMin} MIN`, `${envAgeMin} MIN AGO`);
+                drawText(ageStr, CX, Y_LOWER + R_TOUCH, 'Caption', ROLE.OnSurfaceDim);
+
+                drawAppFrame('AIRE', tr('TOCAR: PRINCIPAL  |  B: REFRESCAR', 'TAP: MAIN  |  B: REFRESH'), badgeColor);
+                return;
+            }
+
+            const iaqColor = envGasLeak  ? ROLE.Danger
+                           : envIaq > 150 ? ROLE.Danger
+                           : envIaq > 100 ? ROLE.Highlight
+                           : envIaq > 50  ? ROLE.Accent
+                                          : ROLE.Success;
+            const iaqStatus = envGasLeak  ? tr('FUGA', 'LEAK')
+                            : envIaq > 150 ? tr('MALO', 'POOR')
+                            : envIaq > 100 ? tr('MEDIO', 'MOD')
+                            : envIaq > 50  ? tr('OK', 'FAIR')
+                                           : tr('BUENO', 'GOOD');
+
+            // Dos medidores gemelos con arcos proporcionales reales
             const gauges = [
-                { x: COL_LEFT, label: 'TEMP', tint: ROLE.Highlight, value: envTemp, unit: 'C' },
-                { x: COL_RIGHT, label: 'HUM', tint: ROLE.Accent, value: envHum, unit: '%' }
+                { x: COL_LEFT, label: 'TEMP', tint: ROLE.Highlight, value: Number(envTemp).toFixed(1), ratio: envTemp / 40, unit: 'C' },
+                { x: COL_RIGHT, label: 'HUM', tint: ROLE.Accent, value: Number(envHum).toFixed(1), ratio: envHum / 100, unit: '%' }
             ];
             for (const g of gauges) {
                 drawTextTracked(g.label, g.x, Y_TOP, 'Label', g.tint);
-                ctx.fillStyle = g.tint; ctx.globalAlpha = 0.11;
-                ctx.beginPath(); ctx.arc(g.x, Y_PHI_MINOR, R_CONTROL, 0, Math.PI * 2); ctx.fill();
-                ctx.globalAlpha = 1;
-                ctx.strokeStyle = g.tint; ctx.lineWidth = STROKE_STRONG;
-                ctx.beginPath(); ctx.arc(g.x, Y_PHI_MINOR, R_CONTROL, 0, Math.PI * 2); ctx.stroke();
+                drawAireGaugeArc(g.x, Y_PHI_MINOR, R_CONTROL, g.ratio, g.tint);
                 drawText(g.value, g.x, Y_PHI_MINOR, 'Title', ROLE.OnSurface);
                 drawText(g.unit, g.x, Y_PHI_MINOR + R_DETAIL, 'Caption', g.tint);
             }
 
-            ctx.fillStyle = iaqColor; ctx.globalAlpha = 0.09;
+            const pulse = envGasLeak ? ((Math.sin(Date.now() / 220) + 1) / 2) : 0;
+            ctx.fillStyle = iaqColor; ctx.globalAlpha = envGasLeak ? 0.19 : 0.09;
             ctx.beginPath(); ctx.arc(CX, Y_LOWER, R_CONTROL, 0, Math.PI * 2); ctx.fill();
-            ctx.globalAlpha = 0.39 + breath * 0.61;
+            ctx.globalAlpha = envGasLeak ? (0.55 + pulse * 0.45) : 1;
             ctx.strokeStyle = iaqColor; ctx.lineWidth = STROKE_STRONG;
-            ctx.beginPath(); ctx.arc(CX, Y_LOWER, R_CONTROL + breath * STROKE_STRONG, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(CX, Y_LOWER, R_CONTROL + pulse * STROKE_STRONG, 0, Math.PI * 2); ctx.stroke();
             ctx.globalAlpha = 1;
-            drawText(envIaq, CX, Y_LOWER, 'Numeric', ROLE.OnSurface);
             drawText('IAQ', CX, Y_LOWER - R_DETAIL, 'Caption', iaqColor);
+            drawText(String(envIaq), CX, Y_LOWER - 2, 'Title', ROLE.OnSurface);
+            drawText(iaqStatus, CX, Y_LOWER + R_DETAIL - 2, 'Caption', iaqColor);
 
-            const hint = aireSource === 'SENSOR' ? tr('SENSOR  |  B: REFRESCAR', 'SENSOR  |  B: REFRESH')
-                       : aireSource === 'WEB'    ? tr('OPEN-METEO  |  B: REFRESCAR', 'OPEN-METEO  |  B: REFRESH')
-                                                 : tr('MODO DEMO  |  B: CONECTAR', 'DEMO MODE  |  B: CONNECT');
-            drawAppFrame('AIRE', hint, badgeColor);
+            drawAppFrame('AIRE', tr('TOCAR: DETALLE  |  B: REFRESCAR', 'TAP: DETAIL  |  B: REFRESH'), badgeColor);
         }
 
         // Pigmentos separados un peldaño completo (55 px) para que los tres
