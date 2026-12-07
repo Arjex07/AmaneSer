@@ -989,6 +989,10 @@
         let flujoWetDrops = [];
         let flujoModeLabelUntil = 0, flujoColorLabelUntil = 0;
 
+        const FLUJO_CANVAS_CY = CY + 22;
+        const FLUJO_CANVAS_R = 152;
+        const FLUJO_RING_R = 156;
+
         function stampSimWatercolor(x, y, baseR, hex, alphaScale = 1.0) {
             if (alphaScale <= 0.02) return;
             const cr = parseInt(hex.slice(1, 3), 16);
@@ -997,7 +1001,7 @@
             const phase = (++flujoWashSeed) * 0.73;
             flujoCtxOff.save();
             flujoCtxOff.beginPath();
-            flujoCtxOff.arc(CX, CY, R_HERO + 4, 0, Math.PI * 2);
+            flujoCtxOff.arc(CX, FLUJO_CANVAS_CY, FLUJO_CANVAS_R, 0, Math.PI * 2);
             flujoCtxOff.clip();
             flujoCtxOff.beginPath();
             const lobes = 28;
@@ -1029,11 +1033,11 @@
 
         function paintSimFingerAt(x, y, isStart) {
             const colors = [ROLE.Accent, ROLE.Highlight, ROLE.Danger];
-            const ox = x - CX, oy = y - CY;
+            const ox = x - CX, oy = y - FLUJO_CANVAS_CY;
             const dist = Math.hypot(ox, oy);
-            if (dist > R_HERO && dist > 0) {
-                x = CX + (ox / dist) * R_HERO;
-                y = CY + (oy / dist) * R_HERO;
+            if (dist > FLUJO_CANVAS_R && dist > 0) {
+                x = CX + (ox / dist) * FLUJO_CANVAS_R;
+                y = FLUJO_CANVAS_CY + (oy / dist) * FLUJO_CANVAS_R;
             }
             const hex = colors[flujoColorIdx];
             flujoX = x; flujoY = y;
@@ -1754,8 +1758,8 @@
                     line(-17, 8, 4, 8, 4); disc(12, -8, 3); disc(9, 8, 3);
                     break;
                 case 9: // Flujo
-                    line(-17, 2, -9, -7, 4); line(-9, -7, 0, 7, 4);
-                    line(0, 7, 9, -7, 4); line(9, -7, 17, 2, 4); disc(0, 7, 4);
+                    line(-15, 2, -7, -6, 3.0); line(-7, -6, 0, 6, 3.0);
+                    line(0, 6, 7, -6, 3.0); line(7, -6, 15, 2, 3.0);
                     break;
                 case 10: // Sistema
                     line(-16, -8, 16, -8, 3.5); line(-16, 8, 16, 8, 3.5);
@@ -2726,23 +2730,24 @@
             drawAppFrame('AIRE', tr('TOCAR: DETALLE  |  B: REFRESCAR', 'TAP: DETAIL  |  B: REFRESH'), badgeColor);
         }
 
-        // Pigmentos separados un peldaño completo (55 px) para que los tres
-        // objetivos táctiles de 44 px no se solapen.
-        const FLUJO_SWATCH_Y = Y_TOP;
+        // Pigmentos arriba bajo el titulo, dejando libre todo el lienzo ampliado.
+        const FLUJO_SWATCH_Y = 68;
         const flujoSwatchX = i => CX + (i - 1) * R_CONTROL;
 
         function drawFlujo() {
             const colors = [ROLE.Accent, ROLE.Highlight, ROLE.Danger];
             if (flujoMode === 'FLUIDBOX') {
-                // Vasija circular con fondo sutil para resaltar la masa liquida
+                // Vasija circular ampliada sin tapar selector ni instrucciones
                 ctx.fillStyle = ROLE.SurfaceRaised;
-                ctx.beginPath(); ctx.arc(CX, CY, R_HERO, 0, Math.PI * 2); ctx.fill();
-                ringCircle(R_HERO + STROKE_STRONG, STROKE_FINE, dim(ROLE.Structure, 170 / 255));
+                ctx.beginPath(); ctx.arc(CX, FLUJO_CANVAS_CY, FLUJO_CANVAS_R, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = dim(ROLE.Structure, 170 / 255);
+                ctx.lineWidth = STROKE_FINE;
+                ctx.beginPath(); ctx.arc(CX, FLUJO_CANVAS_CY, FLUJO_RING_R, 0, Math.PI * 2); ctx.stroke();
 
                 const tiltMag = Math.hypot(imu.accelX, imu.accelY);
                 const gx = -imu.accelX * 0.65;
                 const gy = tiltMag < 0.04 ? 0.45 : imu.accelY * 0.65;
-                const wall = R_HERO - 6;
+                const wall = FLUJO_CANVAS_R - 6;
                 const minDist = 11.0;
                 const minDist2 = minDist * minDist;
                 const n = flujoParticles.length;
@@ -2794,7 +2799,7 @@
                     const p = flujoParticles[i];
                     const sp2 = p.vx * p.vx + p.vy * p.vy;
                     ctx.fillStyle = sp2 > 14 ? crest : (sp2 > 4.5 ? mid : base);
-                    ctx.beginPath(); ctx.arc(CX + p.x, CY + p.y, 5.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(CX + p.x, FLUJO_CANVAS_CY + p.y, 5.2, 0, Math.PI * 2); ctx.fill();
                 }
             } else {
                 if (flujoFirstFrame) {
@@ -2818,11 +2823,11 @@
                     d.vx = d.vx * drag + gx * 220 * dt;
                     d.vy = d.vy * drag + gy * 220 * dt;
                     d.x += d.vx * dt; d.y += d.vy * dt;
-                    const ox = d.x - CX, oy = d.y - CY;
+                    const ox = d.x - CX, oy = d.y - FLUJO_CANVAS_CY;
                     const dist = Math.hypot(ox, oy);
-                    if (dist > R_HERO && dist > 0) {
+                    if (dist > FLUJO_CANVAS_R && dist > 0) {
                         const nx = ox / dist, ny = oy / dist;
-                        d.x = CX + nx * R_HERO; d.y = CY + ny * R_HERO;
+                        d.x = CX + nx * FLUJO_CANVAS_R; d.y = FLUJO_CANVAS_CY + ny * FLUJO_CANVAS_R;
                         const out = d.vx * nx + d.vy * ny;
                         if (out > 0) { d.vx -= out * nx; d.vy -= out * ny; }
                     }
@@ -2834,7 +2839,9 @@
                     }
                 }
                 ctx.drawImage(flujoCanvasOffscreen, 0, 0);
-                ringCircle(R_HERO + STROKE_STRONG, STROKE_FINE, dim(ROLE.Structure, 110 / 255));
+                ctx.strokeStyle = dim(ROLE.Structure, 110 / 255);
+                ctx.lineWidth = STROKE_FINE;
+                ctx.beginPath(); ctx.arc(CX, FLUJO_CANVAS_CY, FLUJO_RING_R, 0, Math.PI * 2); ctx.stroke();
                 for (const d of flujoWetDrops) {
                     if (d.wetness > 0.28) {
                         ctx.fillStyle = dim(d.hex, d.wetness * 0.55);
@@ -2852,10 +2859,10 @@
                 const x = flujoSwatchX(i);
                 if (i === flujoColorIdx) {
                     ctx.strokeStyle = ROLE.OnSurface; ctx.lineWidth = STROKE_REGULAR;
-                    ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, R_TOUCH, 0, Math.PI * 2); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, 17, 0, Math.PI * 2); ctx.stroke();
                 }
                 ctx.fillStyle = colors[i];
-                ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, R_MICRO, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x, FLUJO_SWATCH_Y, R_MICRO - 1, 0, Math.PI * 2); ctx.fill();
             }
 
             if (Date.now() < flujoModeLabelUntil) {
@@ -2867,10 +2874,14 @@
                                 CX, Y_UPPER, 'Label', colors[flujoColorIdx]);
             }
 
-            drawAppFrame('FLUJO',
-                         flujoMode === 'FLUIDBOX' ? tr('INCLINA  |  B: ACUARELA', 'TILT  |  B: WATERCOLOR')
-                                                  : tr('PINTA · INCLINA  |  B: FLUIDO', 'PAINT · TILT  |  B: FLUID'),
-                         colors[flujoColorIdx]);
+            const flujoHint = flujoMode === 'FLUIDBOX'
+                ? tr('INCLINA  |  B: ACUARELA', 'TILT  |  B: WATERCOLOR')
+                : tr('PINTA · INCLINA  |  B: FLUIDO', 'PAINT · TILT  |  B: FLUID');
+            const flujoCaptionFont = `${TEXT.Caption.weight} ${TEXT.Caption.size}px ${TEXT.Caption.font}`;
+            drawCurvedText('FLUJO', R_BAND_INNER, -Math.PI / 2, flujoCaptionFont,
+                           ROLE.OnSurfaceDim, 'top', arcRadians(ARC_MARK));
+            drawCurvedText(flujoHint, R_BAND_INNER, Math.PI / 2, flujoCaptionFont,
+                           colors[flujoColorIdx], 'bottom', arcRadians(ARC_TITLE));
         }
 
         // Fila de puntos: seis objetivos separados un peldaño completo, con

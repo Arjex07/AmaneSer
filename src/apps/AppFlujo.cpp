@@ -12,16 +12,18 @@ constexpr float MAX_BRUSH_SPEED = 233.0f;
 constexpr float TILT_DEADZONE = 0.035f;
 constexpr float PAINT_STEP = 3.0f;
 constexpr uint32_t PAINT_INTERVAL_MS = 89;
-constexpr float TRAVEL_RADIUS = AmaneSerUI::R_HERO;
+constexpr float TRAVEL_RADIUS = 152.0f;
+constexpr int CANVAS_CY = AmaneSerUI::CY + 22;  // 255: deja libres colores arriba e instrucciones abajo
+constexpr int CANVAS_RING_R = 156;
 
 // Parametros FLIP / PIC inspirados en STOPWATCH-FluidBox / esp32-fluidbox
 constexpr int NUM_PARTICLES = 420;
 constexpr int GRID_N = 32;
-constexpr float CELL_H = 10.0f;
-constexpr float DOMAIN_HALF = (GRID_N * CELL_H) * 0.5f; // 160 px
-constexpr float VESSEL_RADIUS = static_cast<float>(AmaneSerUI::R_HERO); // 144 px
+constexpr float CELL_H = 10.5f;
+constexpr float DOMAIN_HALF = (GRID_N * CELL_H) * 0.5f; // 168 px
+constexpr float VESSEL_RADIUS = 152.0f;
 constexpr float PARTICLE_RADIUS = 4.2f;
-constexpr float MIN_PARTICLE_DIST = 8.2f;
+constexpr float MIN_PARTICLE_DIST = 8.4f;
 constexpr uint32_t STILLNESS_SETTLE_MS = 4500;
 constexpr uint32_t STILLNESS_SLEEP_MS = 30000;
 
@@ -29,7 +31,8 @@ constexpr uint8_t CELL_SOLID = 0;
 constexpr uint8_t CELL_AIR = 1;
 constexpr uint8_t CELL_FLUID = 2;
 
-constexpr int SWATCH_Y = AmaneSerUI::Y_TOP;
+constexpr int SWATCH_Y = 68;
+constexpr int SWATCH_RING_R = 17;
 constexpr int swatchX(int index) {
     return AmaneSerUI::CX + (index - 1) * AmaneSerUI::R_CONTROL;
 }
@@ -241,10 +244,10 @@ void AppFlujo::stampWatercolorAt(M5Canvas* target, float cxF, float cyF,
             const float dist2 = dx * dx + dy * dy;
             if (dist2 > static_cast<float>(maxR * maxR)) continue;
 
-            // Recorte limpio al lienzo circular para no manchar el chrome curvo
+            // Recorte limpio al lienzo circular para no manchar colores ni instrucciones
             const float rx = static_cast<float>(px - AmaneSerUI::CX);
-            const float ry = static_cast<float>(py - AmaneSerUI::CY);
-            if (rx * rx + ry * ry > (TRAVEL_RADIUS + 4.0f) * (TRAVEL_RADIUS + 4.0f)) continue;
+            const float ry = static_cast<float>(py - CANVAS_CY);
+            if (rx * rx + ry * ry > TRAVEL_RADIUS * TRAVEL_RADIUS) continue;
 
             const float dist = sqrtf(dist2);
             const float ang = atan2f(dy, dx);
@@ -328,13 +331,13 @@ void AppFlujo::stepWetPaint(float dt, float gravX, float gravY) {
 
         // Contencion dentro del lienzo circular
         const float ox = d.x - AmaneSerUI::CX;
-        const float oy = d.y - AmaneSerUI::CY;
+        const float oy = d.y - CANVAS_CY;
         const float dist = hypotf(ox, oy);
         if (dist > TRAVEL_RADIUS && dist > 0.0f) {
             const float nx = ox / dist;
             const float ny = oy / dist;
             d.x = AmaneSerUI::CX + nx * TRAVEL_RADIUS;
-            d.y = AmaneSerUI::CY + ny * TRAVEL_RADIUS;
+            d.y = CANVAS_CY + ny * TRAVEL_RADIUS;
             const float out = d.vx * nx + d.vy * ny;
             if (out > 0.0f) {
                 d.vx -= out * nx;
@@ -364,7 +367,7 @@ void AppFlujo::stepFluid(float dt, float gxAcc, float gyAcc, float gyroZ,
     const float gY = gyAcc * GRAVITY_SCALE;
     const float swirl = constrain(gyroZ, -300.0f, 300.0f) * 0.032f;
     const float localTx = tx - AmaneSerUI::CX;
-    const float localTy = ty - AmaneSerUI::CY;
+    const float localTy = ty - CANVAS_CY;
     const float wallR = VESSEL_RADIUS - PARTICLE_RADIUS;
 
     // 1. Integrar fuerzas externas (gravedad IMU + giro de muneca + dedo)
@@ -653,11 +656,11 @@ void AppFlujo::update() {
                 float fx = static_cast<float>(touch.x);
                 float fy = static_cast<float>(touch.y);
                 const float ox = fx - AmaneSerUI::CX;
-                const float oy = fy - AmaneSerUI::CY;
+                const float oy = fy - CANVAS_CY;
                 const float dist = hypotf(ox, oy);
                 if (dist > TRAVEL_RADIUS && dist > 0.0f) {
                     fx = AmaneSerUI::CX + (ox / dist) * TRAVEL_RADIUS;
-                    fy = AmaneSerUI::CY + (oy / dist) * TRAVEL_RADIUS;
+                    fy = CANVAS_CY + (oy / dist) * TRAVEL_RADIUS;
                 }
                 const uint16_t palette[] = {
                     AmaneSerUI::color(AmaneSerUI::PaletteColor::Accent),
@@ -802,8 +805,8 @@ void AppFlujo::drawFluid(M5Canvas* canvas) {
 
     canvas->fillSprite(AmaneSerUI::color(PaletteColor::Surface));
     AmaneSerUI::drawThickCircle(
-        canvas, AmaneSerUI::CX, AmaneSerUI::CY,
-        AmaneSerUI::R_HERO + AmaneSerUI::STROKE_STRONG,
+        canvas, AmaneSerUI::CX, CANVAS_CY,
+        CANVAS_RING_R,
         AmaneSerUI::STROKE_FINE,
         AmaneSerUI::dim(AmaneSerUI::color(PaletteColor::Structure), 170));
 
@@ -822,7 +825,7 @@ void AppFlujo::drawFluid(M5Canvas* canvas) {
     const uint16_t midColor = AmaneSerUI::blend(baseColor, crestColor, 0.45f);
     for (int i = 0; i < NUM_PARTICLES; ++i) {
         const int sx = AmaneSerUI::CX + static_cast<int>(lroundf(fluid->px[i]));
-        const int sy = AmaneSerUI::CY + static_cast<int>(lroundf(fluid->py[i]));
+        const int sy = CANVAS_CY + static_cast<int>(lroundf(fluid->py[i]));
         const float sp2 = fluid->vx[i] * fluid->vx[i] + fluid->vy[i] * fluid->vy[i];
         const uint16_t pColor = sp2 > 36000.0f ? crestColor
                               : sp2 > 9000.0f  ? midColor
@@ -860,10 +863,10 @@ void AppFlujo::draw(M5Canvas* canvas) {
             canvas->fillSprite(AmaneSerUI::color(PaletteColor::Surface));
             primerFrame = false;
         }
-        // Aro discreto del lienzo de papel
+        // Aro discreto del lienzo ampliado (sin tapar selector ni instrucciones)
         AmaneSerUI::drawThickCircle(
-            canvas, AmaneSerUI::CX, AmaneSerUI::CY,
-            AmaneSerUI::R_HERO + AmaneSerUI::STROKE_STRONG,
+            canvas, AmaneSerUI::CX, CANVAS_CY,
+            CANVAS_RING_R,
             AmaneSerUI::STROKE_FINE,
             AmaneSerUI::dim(AmaneSerUI::color(PaletteColor::Structure), 110));
 
@@ -891,11 +894,11 @@ void AppFlujo::draw(M5Canvas* canvas) {
         const int x = swatchX(i);
         if (i == colorActivo) {
             AmaneSerUI::drawThickCircle(
-                canvas, x, SWATCH_Y, AmaneSerUI::R_TOUCH,
+                canvas, x, SWATCH_Y, SWATCH_RING_R,
                 AmaneSerUI::STROKE_REGULAR,
                 AmaneSerUI::color(PaletteColor::OnSurface));
         }
-        canvas->fillSmoothCircle(x, SWATCH_Y, AmaneSerUI::R_MICRO, palette[i]);
+        canvas->fillSmoothCircle(x, SWATCH_Y, AmaneSerUI::R_MICRO - 1, palette[i]);
     }
 
     if (static_cast<int32_t>(modeLabelUntil - millis()) > 0) {
@@ -918,7 +921,15 @@ void AppFlujo::draw(M5Canvas* canvas) {
         mode == FlujoMode::FLUIDBOX
             ? system->tr("INCLINA  |  B: ACUARELA", "TILT  |  B: WATERCOLOR")
             : system->tr("PINTA · INCLINA  |  B: FLUIDO", "PAINT · TILT  |  B: FLUID");
-    AmaneSerUI::drawAppFrame(canvas, "FLUJO", hint, palette[colorActivo]);
+    // Titulo e instrucciones en Caption (13 px) sobre R_BAND_INNER (199 px)
+    // para maximizar el lienzo circular sin invadir colores ni texto.
+    AmaneSerUI::drawTextCurved(canvas, "FLUJO", AmaneSerUI::R_BAND_INNER, -M_PI_2,
+                               TextRole::Caption,
+                               AmaneSerUI::color(PaletteColor::OnSurfaceDim),
+                               true, AmaneSerUI::arcRadians(AmaneSerUI::ARC_MARK));
+    AmaneSerUI::drawTextCurved(canvas, hint, AmaneSerUI::R_BAND_INNER, M_PI_2,
+                               TextRole::Caption, palette[colorActivo],
+                               false, AmaneSerUI::arcRadians(AmaneSerUI::ARC_TITLE));
 }
 
 void AppFlujo::onExit() {

@@ -196,8 +196,8 @@ void AppNexo::draw(M5Canvas* canvas) {
     canvas->fillSprite(AmaneSerUI::color(PaletteColor::Surface));
     if (appList.empty()) return;
 
-    drawCrown(canvas);
     drawCenter(canvas);
+    drawCrown(canvas);
 
     // Nexo no usa drawAppFrame: su corona ocupa justamente el anillo donde el
     // resto de apps escribe su titulo y su pista. La propia corona es la

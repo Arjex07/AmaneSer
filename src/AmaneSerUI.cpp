@@ -1114,12 +1114,11 @@ void drawAppIcon(M5Canvas* canvas, int appId, int x, int y, float scale,
             solidCircle(12, -8, 3);
             solidCircle(9, 8, 3);
             break;
-        case 9: // Flujo
-            solidLine(-17, 2, -9, -7, 4.0f);
-            solidLine(-9, -7, 0, 7, 4.0f);
-            solidLine(0, 7, 9, -7, 4.0f);
-            solidLine(9, -7, 17, 2, 4.0f);
-            solidCircle(0, 7, 4);
+        case 9: // Flujo (onda limpia sin cruces gruesos sobre el disco dorado)
+            solidLine(-15, 2, -7, -6, 2.8f);
+            solidLine(-7, -6, 0, 6, 2.8f);
+            solidLine(0, 6, 7, -6, 2.8f);
+            solidLine(7, -6, 15, 2, 2.8f);
             break;
         case 10: // Sistema
             solidLine(-16, -8, 16, -8, 3.5f);
