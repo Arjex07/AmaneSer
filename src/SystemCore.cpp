@@ -90,7 +90,8 @@ SystemCore::SystemCore()
       lowBatteryActive(false),
       dischargeAnchorLevel(-1), dischargeAnchorAt(0), minutesPerPoint(0),
       lowBatteryNotified(false), lowBatteryNoticeUntil(0),
-      batLog{}, batLogCount(0), batLogStartMs(0), batLogLastAt(0), batLogWasOnUsb(true),
+      batLog{}, batLogCount(0), batLogStartSec(0), batLogLastSec(0), batLogWasOnUsb(true),
+      wakeBtnHeldSince(0), wakeTouchDownAt(0), wakeFirstTapAt(0), wakeTouchWasDown(false),
       lastInteractionAt(0), smoothedFrameMicros(33000), autoSleepMs(30000),
       tileHash{}, forceFullPush(true), pushedBytes(0), peakPushedBytes(0),
       reportedPushedBytes(0), lastBatterySampleAt(0), frameBudgetLoggedAt(0),
@@ -737,22 +738,24 @@ void SystemCore::updateBattery() {
   batteryLevel = static_cast<int8_t>(lroundf(batteryFiltered));
 
   // --- registrador offline de descarga real (solo desconectado) --------
+  // Usa esp_timer_get_time() para mantener tiempo exacto incluso en light_sleep.
+  const uint64_t nowSec = static_cast<uint64_t>(esp_timer_get_time() / 1000000ULL);
   const bool onUsbPower = (vbusVoltageMv >= 4000 || batteryCharging || batteryChargeFull);
   if (onUsbPower) {
     batLogWasOnUsb = true;
   } else {
     if (batLogWasOnUsb) {
       batLogCount = 0;
-      batLogStartMs = now;
-      batLogLastAt = 0;
+      batLogStartSec = nowSec;
+      batLogLastSec = 0;
       batLogWasOnUsb = false;
-      recordDischargeSample(now);
+      recordDischargeSample(nowSec);
     } else if (batLogCount == 0) {
-      batLogStartMs = now;
-      batLogLastAt = 0;
-      recordDischargeSample(now);
-    } else if (now - batLogLastAt >= 180000UL) {
-      recordDischargeSample(now);
+      batLogStartSec = nowSec;
+      batLogLastSec = 0;
+      recordDischargeSample(nowSec);
+    } else if (nowSec >= batLogLastSec + 180ULL) {
+      recordDischargeSample(nowSec);
     }
   }
 
@@ -804,19 +807,22 @@ void SystemCore::updateBattery() {
   }
 }
 
-void SystemCore::recordDischargeSample(uint32_t nowMs) {
+void SystemCore::recordDischargeSample(uint64_t nowSec) {
   if (batLogCount >= BAT_LOG_MAX) return;
   uint8_t flags = 0;
   if (isSleeping) flags |= 0x01;
   if (radioSuspended) flags |= 0x02;
   if (bleActive) flags |= 0x04;
   if (getCpuFrequencyMhz() <= 80) flags |= 0x08;
+  const uint32_t elapsed = (nowSec >= batLogStartSec)
+                               ? static_cast<uint32_t>(nowSec - batLogStartSec)
+                               : 0u;
   batLog[batLogCount++] = {
-      (nowMs - batLogStartMs) / 1000UL,
+      elapsed,
       batteryVoltageMv,
       batteryLevel,
       flags};
-  batLogLastAt = nowMs;
+  batLogLastSec = nowSec;
   preferences.putBytes("bat_log", batLog, batLogCount * sizeof(BatteryLogSample));
 }
 
@@ -839,8 +845,8 @@ void SystemCore::dumpDischargeLog() {
 
 void SystemCore::clearDischargeLog() {
   batLogCount = 0;
-  batLogStartMs = 0;
-  batLogLastAt = 0;
+  batLogStartSec = 0;
+  batLogLastSec = 0;
   preferences.remove("bat_log");
   Serial.println("[AmaneSer DUMP_CLEARED]");
 }
@@ -1004,18 +1010,56 @@ void SystemCore::loop() {
       M5.Power.M5pm1.clearIRQStatus();
     }
 
-    // 3. Despertar con cualquiera de los tres botones físicos o toque en pantalla:
-    // - Botón Superior Izquierdo: BtnA (GPIO 2)
-    // - Botón Superior Derecho: BtnB (GPIO 1)
-    // - Botón Inferior: BtnPWR / PEK (GPIO 12)
-    // - Toque en pantalla: Touch (GPIO 13)
-    const bool pwrPressed = M5.BtnPWR.wasPressed() || M5.BtnPWR.wasClicked() || (digitalRead(GPIO_NUM_12) == LOW);
-    const bool btnAPressed = M5.BtnA.wasPressed() || (digitalRead(GPIO_NUM_2) == LOW);
-    const bool btnBPressed = M5.BtnB.wasPressed() || (digitalRead(GPIO_NUM_1) == LOW);
-    const auto touch = M5.Touch.getDetail();
-    const bool touchPressed = touch.wasPressed() || (digitalRead(GPIO_NUM_13) == LOW);
+    // 3. Despertar protegido contra bolsillo (sin encender el AMOLED por roces):
+    // - Boton Opcion A: mantener BtnA (GPIO 2) o BtnPWR (GPIO 12) >= 350 ms (BtnB no despierta)
+    // - Pantalla tactil: DOBLE TOQUE rapido (< 260 ms cada toque, separados < 450 ms)
+    const uint32_t nowMs = millis();
+    const bool wakeBtnDown = M5.BtnPWR.isPressed() || M5.BtnA.isPressed() ||
+                             (digitalRead(GPIO_NUM_12) == LOW) ||
+                             (digitalRead(GPIO_NUM_2) == LOW);
+    bool shouldWake = false;
 
-    if (pwrPressed || btnAPressed || btnBPressed || touchPressed) {
+    if (wakeBtnDown) {
+      if (wakeBtnHeldSince == 0) {
+        wakeBtnHeldSince = nowMs;
+      } else if (nowMs - wakeBtnHeldSince >= 350UL) {
+        shouldWake = true;
+      }
+    } else {
+      wakeBtnHeldSince = 0;
+    }
+
+    const auto touch = M5.Touch.getDetail();
+    const bool touchDown = touch.isPressed() || (digitalRead(GPIO_NUM_13) == LOW);
+    if (touchDown) {
+      if (!wakeTouchWasDown) {
+        wakeTouchWasDown = true;
+        wakeTouchDownAt = nowMs;
+      }
+    } else if (wakeTouchWasDown) {
+      wakeTouchWasDown = false;
+      const uint32_t pressDur = nowMs - wakeTouchDownAt;
+      // Solo toques breves (< 260 ms): presion sostenida de tela en el bolsillo se ignora
+      if (pressDur >= 10UL && pressDur <= 260UL) {
+        if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) >= 40UL &&
+            (nowMs - wakeFirstTapAt) <= 450UL) {
+          shouldWake = true;
+          wakeFirstTapAt = 0;
+        } else {
+          wakeFirstTapAt = nowMs;
+        }
+      } else {
+        wakeFirstTapAt = 0;
+      }
+    }
+    if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) > 450UL) {
+      wakeFirstTapAt = 0;
+    }
+
+    if (shouldWake) {
+      wakeBtnHeldSince = 0;
+      wakeFirstTapAt = 0;
+      wakeTouchWasDown = false;
       M5.Power.M5pm1.clearWakeSource();
       M5.Power.M5pm1.clearIRQStatus();
       sleepDevice(false);
@@ -1024,27 +1068,25 @@ void SystemCore::loop() {
     }
 
     // 4. Reposo de Ultra Bajo Consumo (Light Sleep de Hardware):
-    // Cuando el reloj no está conectado a USB, la radio ya se suspendió y la app activa
-    // no requiere ejecución continua (ej. Orbita con temporizador en marcha),
-    // el ESP32-S3 duerme a nivel de silicio (~1.8 mA) hasta que se activa un botón.
+    // Si estamos esperando confirmacion de doble toque o retencion de 350 ms,
+    // mantenemos el panel AMOLED apagado pero sin entrar aun a light_sleep.
+    const bool pendingWakeGesture =
+        (wakeBtnHeldSince != 0) || wakeTouchWasDown || (wakeFirstTapAt != 0);
     const bool usbConnected = (vbusVoltageMv >= 4400 && vbusVoltageMv <= 6000);
     const bool appKeepsAwake = currentApp && currentApp->keepsAwake();
-    if (!usbConnected && radioSuspended && !appKeepsAwake) {
-      pinMode(GPIO_NUM_1, INPUT_PULLUP);
+    if (!pendingWakeGesture && !usbConnected && radioSuspended && !appKeepsAwake) {
       pinMode(GPIO_NUM_2, INPUT_PULLUP);
       pinMode(GPIO_NUM_12, INPUT_PULLUP);
       pinMode(GPIO_NUM_13, INPUT_PULLUP);
 
-      if (digitalRead(GPIO_NUM_1) != LOW && digitalRead(GPIO_NUM_2) != LOW &&
+      if (digitalRead(GPIO_NUM_2) != LOW &&
           digitalRead(GPIO_NUM_12) != LOW && digitalRead(GPIO_NUM_13) != LOW) {
-        gpio_wakeup_enable(GPIO_NUM_1, GPIO_INTR_LOW_LEVEL);   // Botón Superior Derecho (BtnB)
         gpio_wakeup_enable(GPIO_NUM_2, GPIO_INTR_LOW_LEVEL);   // Botón Superior Izquierdo (BtnA)
         gpio_wakeup_enable(GPIO_NUM_12, GPIO_INTR_LOW_LEVEL);  // Botón Inferior (Power / PMIC IRQ)
-        gpio_wakeup_enable(GPIO_NUM_13, GPIO_INTR_LOW_LEVEL);  // Pantalla Táctil (Touch INT)
+        gpio_wakeup_enable(GPIO_NUM_13, GPIO_INTR_LOW_LEVEL);  // Pantalla Táctil (doble toque)
         esp_sleep_enable_gpio_wakeup();
-        esp_sleep_enable_timer_wakeup(10000000ULL); // 10 segundos
+        esp_sleep_enable_timer_wakeup(30000000ULL); // 30 segundos (3x menos despertares)
         esp_light_sleep_start();
-        gpio_wakeup_disable(GPIO_NUM_1);
         gpio_wakeup_disable(GPIO_NUM_2);
         gpio_wakeup_disable(GPIO_NUM_12);
         gpio_wakeup_disable(GPIO_NUM_13);
@@ -1054,7 +1096,7 @@ void SystemCore::loop() {
         delay(15);
       }
     } else {
-      delay(20);
+      delay(pendingWakeGesture ? 10 : 20);
     }
     return; // Detiene el dibujado y actualización de apps
   }
@@ -1335,6 +1377,9 @@ void SystemCore::sleepDevice(bool sleep) {
 
     sleepStartedAt = millis();
     suppressWakeUntilButtonsReleased = true;
+    wakeBtnHeldSince = 0;
+    wakeFirstTapAt = 0;
+    wakeTouchWasDown = false;
 
     // 1. Apagado profundo del panel AMOLED CO5300 (comando 0x10 Sleep in)
     M5.Display.setBrightness(0);

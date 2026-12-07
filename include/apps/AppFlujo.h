@@ -19,7 +19,25 @@ private:
     FluidData* fluid;
     FlujoMode mode;
 
-    // Estado fisico del modo Acuarela
+    // Estado fisico del modo Acuarela (pinta con el dedo + inclinacion mueve la pintura humeda)
+    struct WetDrop {
+        float x;
+        float y;
+        float vx;
+        float vy;
+        float lastX;
+        float lastY;
+        float wetness;
+        float radius;
+        uint16_t color;
+    };
+    static constexpr int MAX_WET_DROPS = 36;
+    WetDrop wetDrops[MAX_WET_DROPS];
+    int nextWetDrop;
+    bool paintingStroke;
+    float lastDropSpawnX;
+    float lastDropSpawnY;
+
     float pincelX;
     float pincelY;
     float velocityX;
@@ -59,7 +77,10 @@ private:
 
     void ensurePaintCanvas();
     void clearCanvas();
-    void stampPaint(M5Canvas* target);
+    void stampWatercolorAt(M5Canvas* target, float cxF, float cyF,
+                           float baseR, uint16_t color, float alphaScale);
+    void spawnWetDrop(float x, float y, float radius, uint16_t color);
+    void stepWetPaint(float dt, float gravX, float gravY);
     void selectColor(int color);
 
     bool ensureFluid();

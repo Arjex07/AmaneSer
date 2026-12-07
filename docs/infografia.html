@@ -425,17 +425,17 @@
       <section class="rounded-3xl bg-panel border border-white/10 p-6 sm:p-8 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-xs font-mono uppercase tracking-widest text-ble" data-i18n="benchEyebrow">Telemetría Real · USB-CDC (10 min · 41 muestras)</span>
-            <h3 class="text-xl font-bold text-white mt-1" data-i18n="benchTitle">Evidencia de Hardware: Zero-Idle Radio &amp; 80 MHz</h3>
+            <span class="text-xs font-mono uppercase tracking-widest text-ble" data-i18n="benchEyebrow">Telemetría Real Desconectado · NVS (12 h · 240 muestras)</span>
+            <h3 class="text-xl font-bold text-white mt-1" data-i18n="benchTitle">Descarga Real sin USB: ~44 h proyectadas · Zero-Idle Radio</h3>
           </div>
           <div class="flex flex-wrap gap-2 font-mono text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-ble/15 border border-ble/30 text-ble">80 MHz: 100%</span>
+            <span class="px-2.5 py-1 rounded-full bg-ble/15 border border-ble/30 text-ble">80 MHz: 99%</span>
             <span class="px-2.5 py-1 rounded-full bg-celeste/15 border border-celeste/30 text-celeste">WIFI_OFF: 100%</span>
-            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300">BLE: OFF</span>
+            <span class="px-2.5 py-1 rounded-full bg-alba/15 border border-alba/30 text-alba">78% → 51% (12 h)</span>
           </div>
         </div>
         <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="benchDesc">
-          Captura en vivo desde el M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>) durante 10 minutos continuos: CPU estable en <span class="text-zinc-200">80 MHz</span>, módem Wi-Fi completamente apagado (<span class="font-mono text-celeste">WIFI_OFF</span>) y curva PMIC limpia (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).
+          Descarga real sin cable registrada en NVS durante <span class="text-zinc-200">12.0 horas</span> (<span class="font-mono text-zinc-200">tools/benchmark_battery.py dump</span>): caída de solo <span class="font-mono text-alba">27 %</span> (<span class="font-mono text-zinc-200">3.93 → 3.76 V</span>), equivalente a <span class="text-zinc-200">~44 h</span> de autonomía mixta (<span class="text-zinc-200">~54 h</span> en espera a <span class="font-mono text-ble">~8.2 mA</span>) con <span class="font-mono text-celeste">WIFI_OFF 100 %</span> y <span class="font-mono text-ble">80 MHz 99 %</span>.
         </p>
         <div class="rounded-2xl overflow-hidden border border-white/10 bg-black p-2">
           <img src="battery_benchmark.svg" alt="AmaneSer OS 2.0 Hardware Power Telemetry" class="w-full h-auto block" loading="lazy" />
@@ -773,9 +773,9 @@
         kalTitle: 'KAL-MONITOR V17 (Fuente 01 de AIRE)',
         kalDesc: 'Otra app propia que conecta un sensor <span class="text-zinc-200 font-medium">Bosch BME688 (M5Stack ENV PRO)</span> a un <span class="text-zinc-200 font-medium">M5Stack Cardputer</span>, transformándolo en una estación autónoma de microclima y calidad del aire (IAQ, eCO₂, b-VOC, riesgo de moho y fugas de gas) que alimenta a <span class="font-mono text-celeste">AIRE</span> vía <span class="font-mono text-alba">/api/live</span> sin depender de la nube.',
         hwEyebrow: 'Plataforma de Hardware',
-        benchEyebrow: 'Telemetría Real · USB-CDC (10 min · 41 muestras)',
-        benchTitle: 'Evidencia de Hardware: Zero-Idle Radio &amp; 80 MHz',
-        benchDesc: 'Captura en vivo desde el M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>) durante 10 minutos continuos: CPU estable en <span class="text-zinc-200">80 MHz</span>, módem Wi-Fi completamente apagado (<span class="font-mono text-celeste">WIFI_OFF</span>) y curva PMIC limpia (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).',
+        benchEyebrow: 'Telemetría Real Desconectado · NVS (12 h · 240 muestras)',
+        benchTitle: 'Descarga Real sin USB: ~44 h proyectadas · Zero-Idle Radio',
+        benchDesc: 'Descarga real sin cable registrada en NVS durante <span class="text-zinc-200">12.0 horas</span> (<span class="font-mono text-zinc-200">tools/benchmark_battery.py dump</span>): caída de solo <span class="font-mono text-alba">27 %</span> (<span class="font-mono text-zinc-200">3.93 → 3.76 V</span>), equivalente a <span class="text-zinc-200">~44 h</span> de autonomía mixta (<span class="text-zinc-200">~54 h</span> en espera a <span class="font-mono text-ble">~8.2 mA</span>) con <span class="font-mono text-celeste">WIFI_OFF 100 %</span> y <span class="font-mono text-ble">80 MHz 99 %</span>.',
         distEyebrow: 'Distribución Abierta · Cero Fricción',
         distTitle: 'Simulador Web + Web Flasher 1-Clic',
         distDesc: 'Prueba las 10 apps en español o inglés desde el navegador (<span class="font-mono text-zinc-200">simulator.html</span>) o instala el firmware directo por USB-C con <span class="font-mono text-alba">ESP Web Tools</span> sin compilar ni instalar PlatformIO.',
@@ -843,9 +843,9 @@
         kalTitle: 'KAL-MONITOR V17 (AIRE Tier 01)',
         kalDesc: 'Companion project pairing a <span class="text-zinc-200 font-medium">Bosch BME688 (M5Stack ENV PRO)</span> sensor with an <span class="text-zinc-200 font-medium">M5Stack Cardputer</span>, turning it into a portable micro-climate &amp; indoor air quality station (IAQ, eCO₂, b-VOC, mould risk &amp; gas leaks) that feeds <span class="font-mono text-celeste">AIRE</span> locally over <span class="font-mono text-alba">/api/live</span> with zero cloud dependency.',
         hwEyebrow: 'Hardware Platform',
-        benchEyebrow: 'Real Hardware Telemetry · USB-CDC (10 min · 41 samples)',
-        benchTitle: 'Hardware Proof: Zero-Idle Radio &amp; 80 MHz CPU',
-        benchDesc: 'Live 10-minute capture from the M5Stack StopWatch (<span class="font-mono text-zinc-200">tools/benchmark_battery.py</span>): CPU locked at <span class="text-zinc-200">80 MHz</span>, Wi-Fi modem fully off (<span class="font-mono text-celeste">WIFI_OFF</span>), and steady PMIC curve (<span class="font-mono text-zinc-200">4098 → 4170 mV · 92% → 99%</span>).',
+        benchEyebrow: 'Real Unplugged Telemetry · NVS (12 h · 240 samples)',
+        benchTitle: 'Real Unplugged Discharge: ~44 h Projected · Zero-Idle Radio',
+        benchDesc: 'Real cable-free discharge logged offline in NVS over <span class="text-zinc-200">12.0 hours</span> (<span class="font-mono text-zinc-200">tools/benchmark_battery.py dump</span>): only <span class="font-mono text-alba">27%</span> battery drop (<span class="font-mono text-zinc-200">3.93 → 3.76 V</span>), projecting <span class="text-zinc-200">~44 h</span> mixed autonomy (<span class="text-zinc-200">~54 h</span> standby at <span class="font-mono text-ble">~8.2 mA</span>) with <span class="font-mono text-celeste">WIFI_OFF 100%</span> and <span class="font-mono text-ble">80 MHz 99%</span>.',
         distEyebrow: 'Open Distribution · Zero Friction',
         distTitle: 'Web Simulator + 1-Click Web Flasher',
         distDesc: 'Try all 10 apps in Spanish or English right in your browser (<span class="font-mono text-zinc-200">simulator.html</span>) or flash over USB-C via <span class="font-mono text-alba">ESP Web Tools</span> without installing PlatformIO.',

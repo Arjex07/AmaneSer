@@ -83,7 +83,7 @@ python3 tools/benchmark_battery.py plot bench.csv --out docs/battery_benchmark.s
 5. **Cascada autónoma y caché RTC de 20 min en `AppAire`:** Prioridad 1 `SENSOR` (`KAL-MONITOR`, timeout 2.5 s) → Prioridad 2 `WEB` (**Open-Meteo** HTTPS gratuito con autodetección única de ubicación por IP y fallback configurable en el portal cautivo `192.168.4.1`) → Prioridad 3 `DEMO` offline realista. Tras recibir el JSON, guarda la marca temporal en el RTC `RX8130CE` y apaga el Wi-Fi al instante (`WIFI_OFF`).
 
 ![Telemetría Energética Real de AmaneSer OS 2.0](docs/battery_benchmark.svg)
-*Telemetría real de 10 minutos capturada por USB-CDC desde el M5Stack StopWatch (`41` muestras vía `tools/benchmark_battery.py`): **CPU a `80 MHz` el 100 %**, **`WIFI_OFF` el 100 %**, **`BLE` apagado** y curva estable del PMIC (`4098 → 4170 mV`, `92 % → 99 %`).*
+*Telemetría real de **12 horas desconectado** capturada offline en NVS desde el M5Stack StopWatch (`240` muestras vía `tools/benchmark_battery.py dump`): **`78 % → 51 %` (`3.93 → 3.76 V`) en `12.0 h`** (~`44 h` de autonomía proyectada en `450 mAh`; **`~54 h` en espera a `1.83 %/h` / `~8.2 mA`**), **`WIFI_OFF` 100 %**, **`BLE` apagado 100 %** y **CPU `80 MHz` 99 %**.*
 
 ---
 

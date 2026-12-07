@@ -90,11 +90,17 @@ private:
     static constexpr uint16_t BAT_LOG_MAX = 240;  // 12 h @ 3 min/muestra (1920 B en NVS)
     BatteryLogSample batLog[BAT_LOG_MAX];
     uint16_t batLogCount;
-    uint32_t batLogStartMs;
-    uint32_t batLogLastAt;
+    uint64_t batLogStartSec;
+    uint64_t batLogLastSec;
     bool batLogWasOnUsb;
 
-    void recordDischargeSample(uint32_t nowMs);
+    // Despertar seguro contra bolsillo: doble toque tactil + boton A/PWR 350 ms
+    uint32_t wakeBtnHeldSince;
+    uint32_t wakeTouchDownAt;
+    uint32_t wakeFirstTapAt;
+    bool wakeTouchWasDown;
+
+    void recordDischargeSample(uint64_t nowSec);
     void dumpDischargeLog();
     void clearDischargeLog();
     // Ultima entrada del usuario (toque o boton). Mientras esta reciente la

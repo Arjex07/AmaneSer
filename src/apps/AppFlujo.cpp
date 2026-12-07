@@ -63,7 +63,9 @@ struct AppFlujo::FluidData {
 
 AppFlujo::AppFlujo(SystemCore* sys)
     : system(sys), paintCanvas(nullptr), fluid(nullptr),
-      mode(FlujoMode::FLUIDBOX), pincelX(AmaneSerUI::CX),
+      mode(FlujoMode::FLUIDBOX), wetDrops{}, nextWetDrop(0),
+      paintingStroke(false), lastDropSpawnX(AmaneSerUI::CX),
+      lastDropSpawnY(AmaneSerUI::CY), pincelX(AmaneSerUI::CX),
       pincelY(AmaneSerUI::CY), velocityX(0.0f), velocityY(0.0f),
       filteredAccelX(0.0f), filteredAccelY(0.0f), filteredAccelZ(0.0f),
       tiltStrength(0.0f), lastStampX(AmaneSerUI::CX),
@@ -164,6 +166,9 @@ void AppFlujo::clearCanvas() {
     if (paintCanvas) {
         paintCanvas->fillSprite(AmaneSerUI::color(AmaneSerUI::PaletteColor::Surface));
     }
+    memset(wetDrops, 0, sizeof(wetDrops));
+    nextWetDrop = 0;
+    paintingStroke = false;
     primerFrame = true;
     hasPaint = false;
     pincelX = AmaneSerUI::CX;
@@ -172,6 +177,8 @@ void AppFlujo::clearCanvas() {
     velocityY = 0.0f;
     lastStampX = pincelX;
     lastStampY = pincelY;
+    lastDropSpawnX = pincelX;
+    lastDropSpawnY = pincelY;
     lastStampAt = millis();
 }
 
@@ -206,29 +213,16 @@ void AppFlujo::selectColor(int color) {
     if (color != colorActivo) {
         colorActivo = color;
         system->playHaptic(TICK_SUAVE);
-        if (mode == FlujoMode::WATERCOLOR && paintCanvas && dataValid && penDown) {
-            stampPaint(paintCanvas);
-        }
     }
     colorLabelUntil = millis() + 1100;
 }
 
-void AppFlujo::stampPaint(M5Canvas* target) {
-    if (!target) return;
+void AppFlujo::stampWatercolorAt(M5Canvas* target, float cxF, float cyF,
+                                 float baseR, uint16_t color, float alphaScale) {
+    if (!target || alphaScale <= 0.02f) return;
 
-    const uint16_t palette[] = {
-        AmaneSerUI::color(AmaneSerUI::PaletteColor::Accent),
-        AmaneSerUI::color(AmaneSerUI::PaletteColor::Highlight),
-        AmaneSerUI::color(AmaneSerUI::PaletteColor::Danger)
-    };
-    const uint16_t color = palette[colorActivo];
-    const int cx = lroundf(pincelX);
-    const int cy = lroundf(pincelY);
-
-    const float speed = hypotf(velocityX, velocityY);
-    const float speedNorm = constrain(speed / MAX_BRUSH_SPEED, 0.0f, 1.0f);
-    // Acuarela real: al moverse lento el agua se expande (sangrado); rapido se afina.
-    const float baseR = BRUSH_MIDDLE_RADIUS * (1.28f - speedNorm * 0.62f);
+    const int cx = lroundf(cxF);
+    const int cy = lroundf(cyF);
     const int maxR = max(4, static_cast<int>(ceilf(baseR * 1.24f)));
 
     // Fase pseudoaleatoria por trazo para bordes organicos sin repeticion rigida
@@ -246,6 +240,11 @@ void AppFlujo::stampPaint(M5Canvas* target) {
             const float dx = static_cast<float>(px - cx);
             const float dist2 = dx * dx + dy * dy;
             if (dist2 > static_cast<float>(maxR * maxR)) continue;
+
+            // Recorte limpio al lienzo circular para no manchar el chrome curvo
+            const float rx = static_cast<float>(px - AmaneSerUI::CX);
+            const float ry = static_cast<float>(py - AmaneSerUI::CY);
+            if (rx * rx + ry * ry > (TRAVEL_RADIUS + 4.0f) * (TRAVEL_RADIUS + 4.0f)) continue;
 
             const float dist = sqrtf(dist2);
             const float ang = atan2f(dy, dx);
@@ -266,7 +265,7 @@ void AppFlujo::stampPaint(M5Canvas* target) {
             const uint32_t h = (static_cast<uint32_t>(px) * 73856093u) ^
                                (static_cast<uint32_t>(py) * 19349663u);
             const float grain = 0.85f + static_cast<float>(h & 15u) * (0.30f / 15.0f);
-            alpha = constrain(alpha * grain, 0.04f, 0.38f);
+            alpha = constrain(alpha * grain * alphaScale, 0.03f, 0.38f);
 
             const uint16_t bg = target->readPixel(px, py);
             const uint16_t blended = AmaneSerUI::blend(bg, color, alpha);
@@ -274,10 +273,85 @@ void AppFlujo::stampPaint(M5Canvas* target) {
         }
     }
 
-    lastStampX = pincelX;
-    lastStampY = pincelY;
+    lastStampX = cxF;
+    lastStampY = cyF;
     lastStampAt = millis();
     hasPaint = true;
+}
+
+void AppFlujo::spawnWetDrop(float x, float y, float radius, uint16_t color) {
+    WetDrop& d = wetDrops[nextWetDrop];
+    nextWetDrop = (nextWetDrop + 1) % MAX_WET_DROPS;
+    d.x = x;
+    d.y = y;
+    d.vx = 0.0f;
+    d.vy = 0.0f;
+    d.lastX = x;
+    d.lastY = y;
+    d.wetness = 1.0f;
+    d.radius = radius;
+    d.color = color;
+    lastDropSpawnX = x;
+    lastDropSpawnY = y;
+}
+
+void AppFlujo::stepWetPaint(float dt, float gravX, float gravY) {
+    if (!paintCanvas) return;
+
+    // Zona muerta suave para que sobre la mesa plana la pintura no escurra sola
+    constexpr float FLOW_DEADZONE = 0.09f;
+    const float gx = fabsf(gravX) > FLOW_DEADZONE
+                         ? copysignf(fabsf(gravX) - FLOW_DEADZONE, gravX)
+                         : 0.0f;
+    const float gy = fabsf(gravY) > FLOW_DEADZONE
+                         ? copysignf(fabsf(gravY) - FLOW_DEADZONE, gravY)
+                         : 0.0f;
+    const bool tilting = (gx != 0.0f || gy != 0.0f);
+
+    for (int i = 0; i < MAX_WET_DROPS; ++i) {
+        WetDrop& d = wetDrops[i];
+        if (d.wetness <= 0.02f) continue;
+
+        // Secado progresivo natural (~9 s en reposo, un poco mas rapido al correr)
+        d.wetness -= dt * (tilting ? 0.14f : 0.08f);
+        if (d.wetness <= 0.02f) {
+            d.wetness = 0.0f;
+            continue;
+        }
+
+        // Gravedad por inclinacion mueve las gotas humedas sobre el papel
+        const float drag = expf(-3.8f * dt);
+        d.vx = d.vx * drag + gx * 220.0f * dt;
+        d.vy = d.vy * drag + gy * 220.0f * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+
+        // Contencion dentro del lienzo circular
+        const float ox = d.x - AmaneSerUI::CX;
+        const float oy = d.y - AmaneSerUI::CY;
+        const float dist = hypotf(ox, oy);
+        if (dist > TRAVEL_RADIUS && dist > 0.0f) {
+            const float nx = ox / dist;
+            const float ny = oy / dist;
+            d.x = AmaneSerUI::CX + nx * TRAVEL_RADIUS;
+            d.y = AmaneSerUI::CY + ny * TRAVEL_RADIUS;
+            const float out = d.vx * nx + d.vy * ny;
+            if (out > 0.0f) {
+                d.vx -= out * nx;
+                d.vy -= out * ny;
+            }
+        }
+
+        const float moved = hypotf(d.x - d.lastX, d.y - d.lastY);
+        if (moved >= 4.5f) {
+            const float bleedR = max(5.0f, d.radius * (0.45f + 0.55f * d.wetness));
+            stampWatercolorAt(paintCanvas, d.x, d.y, bleedR, d.color,
+                              0.60f * d.wetness);
+            d.lastX = d.x;
+            d.lastY = d.y;
+            d.wetness = max(0.0f, d.wetness - 0.028f);
+        }
+    }
 }
 
 void AppFlujo::stepFluid(float dt, float gxAcc, float gyAcc, float gyroZ,
@@ -555,20 +629,69 @@ void AppFlujo::update() {
 
     const AmaneSerUI::Gesture gesture = gestures.update();
     if (gesture.kind == AmaneSerUI::Gesture::Kind::TAP) {
-        int chosen = -1;
         for (int i = 0; i < 3; ++i) {
             if (AmaneSerUI::hitCircle(gesture.x, gesture.y, swatchX(i),
                                       SWATCH_Y, AmaneSerUI::R_TOUCH)) {
-                chosen = i;
+                selectColor(i);
                 break;
             }
         }
-        if (chosen >= 0) {
-            selectColor(chosen);
-        } else if (mode == FlujoMode::WATERCOLOR) {
-            penDown = !penDown;
-            system->playHaptic(penDown ? CONFIRMACION : DOBLE_PULSO);
-            colorLabelUntil = now + 1100;
+    }
+
+    // En modo Acuarela: pintar directamente con el dedo en la pantalla
+    if (mode == FlujoMode::WATERCOLOR && paintCanvas) {
+        if (touchDown) {
+            bool onSwatch = false;
+            for (int i = 0; i < 3; ++i) {
+                if (AmaneSerUI::hitCircle(touch.x, touch.y, swatchX(i),
+                                          SWATCH_Y, AmaneSerUI::R_TOUCH)) {
+                    onSwatch = true;
+                    break;
+                }
+            }
+            if (!onSwatch) {
+                float fx = static_cast<float>(touch.x);
+                float fy = static_cast<float>(touch.y);
+                const float ox = fx - AmaneSerUI::CX;
+                const float oy = fy - AmaneSerUI::CY;
+                const float dist = hypotf(ox, oy);
+                if (dist > TRAVEL_RADIUS && dist > 0.0f) {
+                    fx = AmaneSerUI::CX + (ox / dist) * TRAVEL_RADIUS;
+                    fy = AmaneSerUI::CY + (oy / dist) * TRAVEL_RADIUS;
+                }
+                const uint16_t palette[] = {
+                    AmaneSerUI::color(AmaneSerUI::PaletteColor::Accent),
+                    AmaneSerUI::color(AmaneSerUI::PaletteColor::Highlight),
+                    AmaneSerUI::color(AmaneSerUI::PaletteColor::Danger)
+                };
+                const uint16_t activeColor = palette[colorActivo];
+                pincelX = fx;
+                pincelY = fy;
+                if (!paintingStroke) {
+                    paintingStroke = true;
+                    stampWatercolorAt(paintCanvas, fx, fy, 17.0f, activeColor, 1.0f);
+                    spawnWetDrop(fx, fy, 15.0f, activeColor);
+                } else {
+                    const float seg = hypotf(fx - lastStampX, fy - lastStampY);
+                    if (seg >= 7.0f) {
+                        const int steps = min(6, max(1, static_cast<int>(seg / 7.0f)));
+                        const float startX = lastStampX;
+                        const float startY = lastStampY;
+                        const float brushR = constrain(18.0f - seg * 0.14f, 10.0f, 18.0f);
+                        for (int s = 1; s <= steps; ++s) {
+                            const float t = static_cast<float>(s) / static_cast<float>(steps);
+                            const float ix = startX + (fx - startX) * t;
+                            const float iy = startY + (fy - startY) * t;
+                            stampWatercolorAt(paintCanvas, ix, iy, brushR, activeColor, 0.92f);
+                        }
+                    }
+                    if (hypotf(fx - lastDropSpawnX, fy - lastDropSpawnY) >= 18.0f) {
+                        spawnWetDrop(fx, fy, 14.0f, activeColor);
+                    }
+                }
+            }
+        } else {
+            paintingStroke = false;
         }
     }
 
@@ -670,47 +793,8 @@ void AppFlujo::update() {
         return;
     }
 
-    // --- Fisica del Modo Acuarela ---
-    const float gravityX = removeDeadzone(gravX);
-    const float gravityY = removeDeadzone(gravY);
-    tiltStrength = constrain(hypotf(gravityX, gravityY), 0.0f, 1.0f);
-
-    const float tilt = hypotf(gravityX, gravityY);
-    const float response = tilt > 0.0f
-        ? constrain(tilt, 0.0f, 1.0f) * constrain(tilt, 0.0f, 1.0f) / tilt
-        : 0.0f;
-    const float targetX = gravityX * response * MAX_BRUSH_SPEED;
-    const float targetY = gravityY * response * MAX_BRUSH_SPEED;
-
-    const float ease = constrain(dt * VELOCITY_RESPONSE, 0.0f, 1.0f);
-    velocityX += (targetX - velocityX) * ease;
-    velocityY += (targetY - velocityY) * ease;
-    pincelX += velocityX * dt;
-    pincelY += velocityY * dt;
-
-    const float offsetX = pincelX - AmaneSerUI::CX;
-    const float offsetY = pincelY - AmaneSerUI::CY;
-    const float distance = hypotf(offsetX, offsetY);
-    if (distance > TRAVEL_RADIUS && distance > 0.0f) {
-        const float normalX = offsetX / distance;
-        const float normalY = offsetY / distance;
-        pincelX = AmaneSerUI::CX + normalX * TRAVEL_RADIUS;
-        pincelY = AmaneSerUI::CY + normalY * TRAVEL_RADIUS;
-        const float outward = velocityX * normalX + velocityY * normalY;
-        if (outward > 0.0f) {
-            velocityX -= outward * normalX;
-            velocityY -= outward * normalY;
-        }
-    }
-
-    const float stampDistance = hypotf(pincelX - lastStampX,
-                                       pincelY - lastStampY);
-    if (paintCanvas && penDown &&
-        (!hasPaint || stampDistance >= PAINT_STEP ||
-         (tiltStrength > TILT_DEADZONE &&
-          now - lastStampAt >= PAINT_INTERVAL_MS))) {
-        stampPaint(paintCanvas);
-    }
+    // --- Fisica del Modo Acuarela: la inclinacion mueve la pintura humeda ---
+    stepWetPaint(dt, gravX, gravY);
 }
 
 void AppFlujo::drawFluid(M5Canvas* canvas) {
@@ -776,17 +860,30 @@ void AppFlujo::draw(M5Canvas* canvas) {
             canvas->fillSprite(AmaneSerUI::color(PaletteColor::Surface));
             primerFrame = false;
         }
-        if (!paintCanvas) stampPaint(canvas);
+        // Aro discreto del lienzo de papel
+        AmaneSerUI::drawThickCircle(
+            canvas, AmaneSerUI::CX, AmaneSerUI::CY,
+            AmaneSerUI::R_HERO + AmaneSerUI::STROKE_STRONG,
+            AmaneSerUI::STROKE_FINE,
+            AmaneSerUI::dim(AmaneSerUI::color(PaletteColor::Structure), 110));
 
-        const int brushX = lroundf(pincelX);
-        const int brushY = lroundf(pincelY);
-        AmaneSerUI::drawThickCircle(canvas, brushX, brushY, BRUSH_OUTER_RADIUS,
-                                    AmaneSerUI::STROKE_FINE / 2,
-                                    AmaneSerUI::dim(palette[colorActivo],
-                                                    penDown ? 220 : 90));
-        if (penDown) {
-            canvas->fillSmoothCircle(brushX, brushY, AmaneSerUI::STROKE_STRONG,
-                                     palette[colorActivo]);
+        // Brillo sutil en las gotas todavia humedas que corren al inclinar
+        for (int i = 0; i < MAX_WET_DROPS; ++i) {
+            const WetDrop& d = wetDrops[i];
+            if (d.wetness > 0.28f) {
+                const uint8_t sheen = static_cast<uint8_t>(d.wetness * 140.0f);
+                canvas->fillCircle(lroundf(d.x), lroundf(d.y), 2,
+                                   AmaneSerUI::dim(d.color, sheen));
+            }
+        }
+
+        // Aro del pincel solo mientras el dedo pinta
+        if (paintingStroke) {
+            const int brushX = lroundf(pincelX);
+            const int brushY = lroundf(pincelY);
+            AmaneSerUI::drawThickCircle(canvas, brushX, brushY, AmaneSerUI::R_TOUCH,
+                                        AmaneSerUI::STROKE_FINE,
+                                        AmaneSerUI::dim(palette[colorActivo], 210));
         }
     }
 
@@ -820,8 +917,7 @@ void AppFlujo::draw(M5Canvas* canvas) {
     const char* hint =
         mode == FlujoMode::FLUIDBOX
             ? system->tr("INCLINA  |  B: ACUARELA", "TILT  |  B: WATERCOLOR")
-            : (penDown ? system->tr("TOCA: LEVANTAR  |  B: FLUIDO", "TAP: LIFT  |  B: FLUID")
-                       : system->tr("TOCA: APOYAR  |  B: FLUIDO", "TAP: DRAW  |  B: FLUID"));
+            : system->tr("PINTA · INCLINA  |  B: FLUIDO", "PAINT · TILT  |  B: FLUID");
     AmaneSerUI::drawAppFrame(canvas, "FLUJO", hint, palette[colorActivo]);
 }
 

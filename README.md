@@ -64,7 +64,7 @@ AmaneSer OS 2.0 is engineered from the ground up around deterministic hardware p
 * **20-Minute RTC Cache (`AppAire`):** Environmental data is stamped against the external `RX8130CE` RTC and Wi-Fi is immediately powered down (`WIFI_OFF`) the instant the JSON burst completes.
 
 ![AmaneSer OS 2.0 Hardware Power Telemetry](docs/battery_benchmark.svg)
-*Real 10-minute USB-CDC hardware telemetry captured from the M5Stack StopWatch (`41` samples via `tools/benchmark_battery.py`): **`80 MHz` CPU 100%**, **`WIFI_OFF` 100%**, **`BLE` OFF**, steady PMIC charging curve (`4098 → 4170 mV`, `92% → 99%`).*
+*Real **12-hour unplugged** hardware discharge telemetry captured offline in NVS from the M5Stack StopWatch (`240` samples via `tools/benchmark_battery.py dump`): **`78% → 51%` (`3.93 → 3.76 V`) in `12.0 h`** (~`44 h` projected full-charge autonomy on a `450 mAh` cell; **`~54 h` standby at `1.83%/h` / `~8.2 mA`**), **`WIFI_OFF` 100%**, **`BLE` OFF 100%**, **`80 MHz` CPU 99%**.*
 
 ### 2. Lock-Free FNV-1a Tile Differential Renderer (`SystemCore::pushCanvas`)
 * Pushing a full 466×466 RGB565 sprite (`424 KB` in PSRAM) over 80 MHz QSPI DMA takes `~32 ms`, capping full-frame updates below 30 fps.
