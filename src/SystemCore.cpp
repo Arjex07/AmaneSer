@@ -92,6 +92,8 @@ SystemCore::SystemCore()
       lowBatteryNotified(false), lowBatteryNoticeUntil(0),
       batLog{}, batLogCount(0), batLogStartSec(0), batLogLastSec(0), batLogWasOnUsb(true),
       wakeBtnHeldSince(0), wakeTouchDownAt(0), wakeFirstTapAt(0), wakeTouchWasDown(false),
+      wakeFromTouchIrq(false), suppressSleepUntilButtonsReleased(false),
+      suppressAppTouchUntilRelease(false), touchSuppressUntil(0),
       lastInteractionAt(0), smoothedFrameMicros(33000), autoSleepMs(30000),
       tileHash{}, forceFullPush(true), pushedBytes(0), peakPushedBytes(0),
       reportedPushedBytes(0), lastBatterySampleAt(0), frameBudgetLoggedAt(0),
@@ -971,9 +973,10 @@ void SystemCore::loop() {
   }
 
   if (isSleeping) {
-    // 1. Mantener la lógica de la app activa ejecutándose (para temporizadores como Orbita)
+    // 1. Mantener solo logica en segundo plano (alarmas, temporizadores) sin
+    // leer M5.Touch dentro de la app activa mientras la pantalla esta apagada.
     if (currentApp) {
-      currentApp->update();
+      currentApp->backgroundUpdate();
     }
     for (AppBase *app : backgroundApps) {
       if (app && app != currentApp) app->backgroundUpdate();
@@ -985,34 +988,35 @@ void SystemCore::loop() {
       suspendRadio();
     }
 
-    // 2. Si todavía hay algún botón presionado desde el momento de entrar en reposo
-    // (por ejemplo, el usuario aún tiene el dedo puesto tras la pulsación de 800 ms o clic),
-    // debemos esperar a que todos los botones se suelten por completo antes de aceptar
-    // una nueva pulsación para despertar. Esto evita completamente el parpadeo de pantalla.
+    // 2. Esperar a que se suelten todos los botones y el dedo de la pantalla
+    // tras entrar en reposo, evitando rebotes o falsos primeros toques.
     if (suppressWakeUntilButtonsReleased) {
-      const bool anyButtonHeld = M5.BtnA.isPressed() || M5.BtnB.isPressed() ||
-                                M5.BtnPWR.isPressed() || (digitalRead(GPIO_NUM_1) == LOW) ||
+      const bool anyInputHeld = M5.BtnA.isPressed() || M5.BtnB.isPressed() ||
+                                M5.BtnPWR.isPressed() || M5.Touch.getDetail().isPressed() ||
+                                (digitalRead(GPIO_NUM_1) == LOW) ||
                                 (digitalRead(GPIO_NUM_2) == LOW) || (digitalRead(GPIO_NUM_12) == LOW);
-      if (anyButtonHeld) {
-        // Aún no ha soltado el botón con el que apagó la pantalla: mantenemos el reposo
+      if (anyInputHeld) {
         ignoreNextReleaseA = true;
         ignoreNextReleaseB = true;
         ignoreNextReleasePWR = true;
         delay(20);
         return;
       }
-      // Ya soltó todos los botones: ahora sí queda listo para recibir toques de despertar.
       suppressWakeUntilButtonsReleased = false;
       ignoreNextReleaseA = false;
       ignoreNextReleaseB = false;
       ignoreNextReleasePWR = false;
+      wakeBtnHeldSince = 0;
+      wakeFirstTapAt = 0;
+      wakeTouchWasDown = false;
+      wakeFromTouchIrq = false;
       M5.Power.M5pm1.clearWakeSource();
       M5.Power.M5pm1.clearIRQStatus();
     }
 
     // 3. Despertar protegido contra bolsillo (sin encender el AMOLED por roces):
     // - Boton Opcion A: mantener BtnA (GPIO 2) o BtnPWR (GPIO 12) >= 350 ms (BtnB no despierta)
-    // - Pantalla tactil: DOBLE TOQUE rapido (< 260 ms cada toque, separados < 450 ms)
+    // - Pantalla tactil: DOBLE TOQUE rapido (< 280 ms cada toque, separados < 480 ms)
     const uint32_t nowMs = millis();
     const bool wakeBtnDown = M5.BtnPWR.isPressed() || M5.BtnA.isPressed() ||
                              (digitalRead(GPIO_NUM_12) == LOW) ||
@@ -1030,8 +1034,26 @@ void SystemCore::loop() {
     }
 
     const auto touch = M5.Touch.getDetail();
-    const bool touchDown = touch.isPressed() || (digitalRead(GPIO_NUM_13) == LOW);
-    if (touchDown) {
+    const bool touchDown = touch.isPressed();
+    if (wakeFromTouchIrq) {
+      wakeFromTouchIrq = false;
+      if (touchDown) {
+        if (!wakeTouchWasDown) {
+          wakeTouchWasDown = true;
+          wakeTouchDownAt = nowMs;
+        }
+      } else {
+        // Pulso tactil ultrarrapido que ya termino al salir de light_sleep:
+        // contabilizarlo como toque valido para no perder el primer toque.
+        if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) >= 30UL &&
+            (nowMs - wakeFirstTapAt) <= 480UL) {
+          shouldWake = true;
+          wakeFirstTapAt = 0;
+        } else {
+          wakeFirstTapAt = nowMs;
+        }
+      }
+    } else if (touchDown) {
       if (!wakeTouchWasDown) {
         wakeTouchWasDown = true;
         wakeTouchDownAt = nowMs;
@@ -1039,10 +1061,10 @@ void SystemCore::loop() {
     } else if (wakeTouchWasDown) {
       wakeTouchWasDown = false;
       const uint32_t pressDur = nowMs - wakeTouchDownAt;
-      // Solo toques breves (< 260 ms): presion sostenida de tela en el bolsillo se ignora
-      if (pressDur >= 10UL && pressDur <= 260UL) {
-        if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) >= 40UL &&
-            (nowMs - wakeFirstTapAt) <= 450UL) {
+      // Solo toques breves (<= 280 ms): presion sostenida de tela en el bolsillo se ignora
+      if (pressDur <= 280UL) {
+        if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) >= 30UL &&
+            (nowMs - wakeFirstTapAt) <= 480UL) {
           shouldWake = true;
           wakeFirstTapAt = 0;
         } else {
@@ -1052,7 +1074,7 @@ void SystemCore::loop() {
         wakeFirstTapAt = 0;
       }
     }
-    if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) > 450UL) {
+    if (wakeFirstTapAt != 0 && (nowMs - wakeFirstTapAt) > 480UL) {
       wakeFirstTapAt = 0;
     }
 
@@ -1060,6 +1082,7 @@ void SystemCore::loop() {
       wakeBtnHeldSince = 0;
       wakeFirstTapAt = 0;
       wakeTouchWasDown = false;
+      wakeFromTouchIrq = false;
       M5.Power.M5pm1.clearWakeSource();
       M5.Power.M5pm1.clearIRQStatus();
       sleepDevice(false);
@@ -1068,13 +1091,13 @@ void SystemCore::loop() {
     }
 
     // 4. Reposo de Ultra Bajo Consumo (Light Sleep de Hardware):
-    // Si estamos esperando confirmacion de doble toque o retencion de 350 ms,
-    // mantenemos el panel AMOLED apagado pero sin entrar aun a light_sleep.
+    // Esperamos tambien a que termine cualquier vibracion haptica (!hapticActive)
+    // para que el motor nunca quede cortado ni zumbando al entrar en light_sleep.
     const bool pendingWakeGesture =
         (wakeBtnHeldSince != 0) || wakeTouchWasDown || (wakeFirstTapAt != 0);
     const bool usbConnected = (vbusVoltageMv >= 4400 && vbusVoltageMv <= 6000);
     const bool appKeepsAwake = currentApp && currentApp->keepsAwake();
-    if (!pendingWakeGesture && !usbConnected && radioSuspended && !appKeepsAwake) {
+    if (!pendingWakeGesture && !hapticActive && !usbConnected && radioSuspended && !appKeepsAwake) {
       pinMode(GPIO_NUM_2, INPUT_PULLUP);
       pinMode(GPIO_NUM_12, INPUT_PULLUP);
       pinMode(GPIO_NUM_13, INPUT_PULLUP);
@@ -1087,6 +1110,11 @@ void SystemCore::loop() {
         esp_sleep_enable_gpio_wakeup();
         esp_sleep_enable_timer_wakeup(30000000ULL); // 30 segundos (3x menos despertares)
         esp_light_sleep_start();
+        const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
+        const bool btnWake = (digitalRead(GPIO_NUM_2) == LOW) || (digitalRead(GPIO_NUM_12) == LOW);
+        if (cause == ESP_SLEEP_WAKEUP_GPIO && !btnWake) {
+          wakeFromTouchIrq = true;
+        }
         gpio_wakeup_disable(GPIO_NUM_2);
         gpio_wakeup_disable(GPIO_NUM_12);
         gpio_wakeup_disable(GPIO_NUM_13);
@@ -1101,10 +1129,37 @@ void SystemCore::loop() {
     return; // Detiene el dibujado y actualización de apps
   }
 
+  // Proteccion post-despertar: no permitir volver a apagar la pantalla hasta
+  // que el usuario haya soltado completamente el boton con el que desperto.
+  if (suppressSleepUntilButtonsReleased) {
+    const bool anyWakeBtnStillHeld =
+        M5.BtnA.isPressed() || M5.BtnPWR.isPressed() ||
+        (digitalRead(GPIO_NUM_2) == LOW) || (digitalRead(GPIO_NUM_12) == LOW);
+    if (anyWakeBtnStillHeld) {
+      ignoreNextReleaseA = true;
+      ignoreNextReleasePWR = true;
+      wakeSuppressionUntil = millis() + 250;
+    } else {
+      suppressSleepUntilButtonsReleased = false;
+      wakeSuppressionUntil = millis() + 200;
+    }
+  }
+
+  // Proteccion post-despertar tactil: no filtrar el segundo toque a la app
+  // activa hasta que el dedo se levante por completo (+ ventana corta).
+  if (suppressAppTouchUntilRelease) {
+    if (!M5.Touch.getDetail().isPressed() &&
+        static_cast<int32_t>(millis() - touchSuppressUntil) >= 0) {
+      suppressAppTouchUntilRelease = false;
+    }
+  }
+
+  const bool blockSleepButtons = wakingUp || suppressSleepUntilButtonsReleased;
+
   // BOTÓN INFERIOR (Power Key): Alternador dedicado de pantalla On/Off
   // Un clic apaga la pantalla de inmediato SIN salir de la aplicación actual.
-  if (M5.BtnPWR.wasClicked() || M5.BtnPWR.wasPressed() || (digitalRead(GPIO_NUM_12) == LOW && !wakingUp && !ignoreNextReleasePWR)) {
-    if (wakingUp || ignoreNextReleasePWR) {
+  if (M5.BtnPWR.wasClicked() || M5.BtnPWR.wasPressed() || (digitalRead(GPIO_NUM_12) == LOW && !blockSleepButtons && !ignoreNextReleasePWR)) {
+    if (blockSleepButtons || ignoreNextReleasePWR) {
       ignoreNextReleasePWR = false;
     } else {
       M5.Power.M5pm1.clearWakeSource();
@@ -1116,13 +1171,13 @@ void SystemCore::loop() {
     }
   }
   if (M5.BtnPWR.wasReleased() || digitalRead(GPIO_NUM_12) == HIGH) {
-    if (ignoreNextReleasePWR || wakingUp) {
+    if (ignoreNextReleasePWR || blockSleepButtons) {
       ignoreNextReleasePWR = false;
     }
   }
 
   // Apagar pantalla también manteniendo pulsado Botón Superior Izquierdo (BtnA) por 800 ms
-  if (M5.BtnA.pressedFor(800) && !ignoreNextReleaseA && !wakingUp) {
+  if (M5.BtnA.pressedFor(800) && !ignoreNextReleaseA && !blockSleepButtons) {
     sleepDevice(true);
     playHaptic(DOBLE_PULSO);
     ignoreNextReleaseA = true;
@@ -1131,7 +1186,7 @@ void SystemCore::loop() {
 
   // 3. Contrato de Botones Físicos Superiores (Interceptación Global)
   if (M5.BtnA.wasReleased()) {
-    if (ignoreNextReleaseA || wakingUp) {
+    if (ignoreNextReleaseA || blockSleepButtons) {
       ignoreNextReleaseA = false;
     } else if (launcherApp && currentApp != launcherApp) {
       // Si estamos dentro de una app, clic corto en Botón Superior Izquierdo = "Volver a Casa"
@@ -1167,7 +1222,11 @@ void SystemCore::loop() {
 
   // 4. Lógica Aislada de la Aplicación Activa
   if (currentApp != nullptr) {
-    currentApp->update();
+    if (!suppressAppTouchUntilRelease) {
+      currentApp->update();
+    } else {
+      currentApp->backgroundUpdate();
+    }
     const uint32_t now = millis();
     // El presupuesto ya no es fijo: se captura el que rige ESTE fotograma para
     // poder juzgarlo con la misma vara con la que se decidio dibujarlo.
@@ -1404,9 +1463,12 @@ void SystemCore::sleepDevice(bool sleep) {
     forceFullPush = true;
     applyBrightness();
 
-    // Ventana de protección (600 ms) tras despertar para anular cualquier
-    // evento residual de botones y garantizar que NUNCA se salga de la aplicación en curso.
-    wakeSuppressionUntil = millis() + 600;
+    // Ventana de protección tras despertar: bloquea botones hasta soltarlos
+    // y bloquea el tactil hasta levantar el dedo del doble toque.
+    suppressSleepUntilButtonsReleased = true;
+    suppressAppTouchUntilRelease = true;
+    touchSuppressUntil = millis() + 200;
+    wakeSuppressionUntil = millis() + 350;
     ignoreNextReleaseA = true;
     ignoreNextReleaseB = true;
     ignoreNextReleasePWR = true;

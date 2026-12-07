@@ -99,6 +99,10 @@ private:
     uint32_t wakeTouchDownAt;
     uint32_t wakeFirstTapAt;
     bool wakeTouchWasDown;
+    bool wakeFromTouchIrq;
+    bool suppressSleepUntilButtonsReleased;
+    bool suppressAppTouchUntilRelease;
+    uint32_t touchSuppressUntil;
 
     void recordDischargeSample(uint64_t nowSec);
     void dumpDischargeLog();

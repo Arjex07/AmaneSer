@@ -21,6 +21,10 @@ void AppOrbita::update() {
         system->playHaptic(TICK_SUAVE);
     }
 
+    backgroundUpdate();
+}
+
+void AppOrbita::backgroundUpdate() {
     if (isRunning) {
         const uint32_t elapsed = millis() - lastMillis;
         if (elapsed >= 1000) {
