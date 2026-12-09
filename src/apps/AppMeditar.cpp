@@ -119,6 +119,12 @@ void AppMeditar::update() {
         return;
     }
 
+    backgroundUpdate();
+}
+
+void AppMeditar::backgroundUpdate() {
+    if (mode != Mode::SESSION) return;
+
     const uint32_t since = millis() - startedAt;
     if (since >= UNFOLD_MS + CARD_MS &&
         since < UNFOLD_MS + CARD_MS + COUNTDOWN_MS) {

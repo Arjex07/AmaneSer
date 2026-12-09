@@ -30,6 +30,7 @@ public:
 
     void onEnter() override;
     void update() override;
+    void backgroundUpdate() override;
     void draw(M5Canvas* canvas) override;
     void onExit() override;
     void onButtonB() override;

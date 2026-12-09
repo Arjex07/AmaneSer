@@ -146,7 +146,7 @@ bool AppEstela::startBleHid() {
     g_bleHid = new NimBLEHIDDevice(g_bleServer);
     g_inputKeyboard = g_bleHid->inputReport(1);
 
-    g_bleHid->manufacturer()->setValue("Raiz Circular");
+    g_bleHid->manufacturer()->setValue("AmaneSer OS");
     g_bleHid->pnp(0x02, 0xe502, 0xa111, 0x0210);
     g_bleHid->hidInfo(0x00, 0x01);
     g_bleHid->reportMap(const_cast<uint8_t*>(HID_KEYBOARD_REPORT_MAP),
@@ -171,7 +171,10 @@ void AppEstela::stopBleHid() {
     if (!g_bleRunning) return;
     g_bleCallbacks.connected = false;
     g_inputKeyboard = nullptr;
-    g_bleHid = nullptr;
+    if (g_bleHid) {
+        delete g_bleHid;
+        g_bleHid = nullptr;
+    }
     g_bleServer = nullptr;
 
     if (NimBLEDevice::getInitialized()) {
@@ -210,8 +213,8 @@ void AppEstela::onEnter() {
     startBleHid();
 }
 
-void AppEstela::update() {
-    // 1. Actualizar Talk Timer y disparar hitos hapticos en la palma
+void AppEstela::backgroundUpdate() {
+    // Actualizar Talk Timer y disparar hitos hapticos incluso con pantalla apagada
     if (timerRunning) {
         const uint32_t now = millis();
         const uint32_t elapsed = now - lastTickAt;
@@ -234,6 +237,11 @@ void AppEstela::update() {
             }
         }
     }
+}
+
+void AppEstela::update() {
+    // 1. Actualizar Talk Timer y disparar hitos hapticos en la palma
+    backgroundUpdate();
 
     const Gesture gesture = gestures.update();
 
