@@ -1,23 +1,35 @@
 #include "apps/AppOrbita.h"
 
+#include <esp_timer.h>
 #include <math.h>
 
 AppOrbita::AppOrbita(SystemCore* sys)
     : system(sys), isRunning(false), totalSeconds(25 * 60),
-      remainingSeconds(25 * 60), lastMillis(0), pomodoroCount(0),
-      orbitaState(0) {}
+      remainingSeconds(25 * 60), lastTickUs(0), lastUpdateAt(0),
+      pomodoroCount(0), orbitaState(0) {}
 
 void AppOrbita::onEnter() {
     gestures.reset();
-    lastMillis = millis();
+    lastUpdateAt = millis();
+    if (!isRunning) {
+        lastTickUs = static_cast<uint64_t>(esp_timer_get_time());
+    }
 }
 
 void AppOrbita::update() {
+    const uint32_t nowMs = millis();
+    // Si venimos de reposo o de una pausa larga sin update(), limpiar gestos
+    // residuales para evitar un TAP fantasma que pause/inicie al despertar.
+    if (nowMs - lastUpdateAt > 400UL) {
+        gestures.reset();
+    }
+    lastUpdateAt = nowMs;
+
     const AmaneSerUI::Gesture gesture = gestures.update();
 
     if (gesture.kind == AmaneSerUI::Gesture::Kind::TAP) {
         isRunning = !isRunning;
-        lastMillis = millis();
+        lastTickUs = static_cast<uint64_t>(esp_timer_get_time());
         system->playHaptic(TICK_SUAVE);
     }
 
@@ -25,36 +37,49 @@ void AppOrbita::update() {
 }
 
 void AppOrbita::backgroundUpdate() {
-    if (isRunning) {
-        const uint32_t elapsed = millis() - lastMillis;
-        if (elapsed >= 1000) {
-            remainingSeconds -= elapsed / 1000;
-            lastMillis += (elapsed / 1000) * 1000;
+    if (!isRunning) return;
 
-            if (remainingSeconds <= 0) {
-                if (orbitaState == 0) {
-                    pomodoroCount++;
-                    if (pomodoroCount >= 4) {
-                        orbitaState = 2;
-                        totalSeconds = 20 * 60;
-                        pomodoroCount = 0;
-                    } else {
-                        orbitaState = 1;
-                        totalSeconds = 5 * 60;
-                    }
-                    system->playMelody(2);
-                    system->playHaptic(CRESCENDO);
-                } else {
-                    orbitaState = 0;
-                    totalSeconds = 25 * 60;
-                    system->playMelody(3);
-                    system->playHaptic(DOBLE_PULSO);
-                }
+    const uint64_t nowUs = static_cast<uint64_t>(esp_timer_get_time());
+    if (nowUs < lastTickUs) {
+        lastTickUs = nowUs;
+        return;
+    }
+    const uint64_t elapsedSec = (nowUs - lastTickUs) / 1000000ULL;
+    if (elapsedSec == 0) return;
 
-                remainingSeconds = totalSeconds;
-                isRunning = false;
+    remainingSeconds -= static_cast<long>(elapsedSec);
+    lastTickUs += elapsedSec * 1000000ULL;
+
+    if (remainingSeconds <= 0) {
+        uint8_t melody = 2;
+        HapticPattern haptic = CRESCENDO;
+        if (orbitaState == 0) {
+            pomodoroCount++;
+            if (pomodoroCount >= 4) {
+                orbitaState = 2;
+                totalSeconds = 20 * 60;
+                pomodoroCount = 0;
+            } else {
+                orbitaState = 1;
+                totalSeconds = 5 * 60;
             }
+            melody = 2;
+            haptic = CRESCENDO;
+        } else {
+            orbitaState = 0;
+            totalSeconds = 25 * 60;
+            melody = 3;
+            haptic = DOBLE_PULSO;
         }
+
+        remainingSeconds = totalSeconds;
+        isRunning = false;
+
+        // Despertar pantalla y volver a Orbita (igual que Alba al sonar alarma)
+        system->sleepDevice(false);
+        system->switchApp(this);
+        system->playMelody(melody);
+        system->playHaptic(haptic);
     }
 }
 
@@ -148,6 +173,6 @@ void AppOrbita::onExit() {
 void AppOrbita::onButtonB() {
     remainingSeconds = totalSeconds;
     isRunning = false;
-    lastMillis = millis();
+    lastTickUs = static_cast<uint64_t>(esp_timer_get_time());
     system->playHaptic(DOBLE_PULSO);
 }

@@ -99,6 +99,7 @@ void setup() {
     amaneserOS.setGlobalApps(appNexo, nullptr);
 #endif
     amaneserOS.registerBackgroundApp(appAlba);
+    amaneserOS.registerBackgroundApp(appOrbita);
 
     // 4. Arranque de sistema
 #ifdef AMANESER_TEST_PATTERN

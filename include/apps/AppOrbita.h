@@ -11,7 +11,8 @@ private:
     bool isRunning;
     long totalSeconds;
     long remainingSeconds;
-    unsigned long lastMillis;
+    uint64_t lastTickUs;
+    uint32_t lastUpdateAt;
     int pomodoroCount;
     int orbitaState; // 0 = Trabajo, 1 = Descanso Corto, 2 = Descanso Largo
 
@@ -28,6 +29,11 @@ public:
     void onButtonB() override;
 
     bool keepsAwake() const override { return isRunning; }
+    uint32_t nextBackgroundWakeSec() const override {
+        return (isRunning && remainingSeconds > 0)
+                   ? static_cast<uint32_t>(remainingSeconds)
+                   : 0u;
+    }
     // Durante el bloque de trabajo solo cambia una vez por segundo: devolver
     // false permite a SystemCore correr a 5 fps y 80 MHz. En descanso respira.
     bool isAnimating() const override { return isRunning && orbitaState != 0; }

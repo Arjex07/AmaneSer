@@ -59,6 +59,12 @@ public:
     virtual bool needsNetwork() const { return false; }
 
     // Servicio liviano opcional para funciones que deben continuar aunque la
-    // pantalla de la app no esté abierta (p. ej. la alarma de Alba).
+    // pantalla de la app no esté abierta (p. ej. la alarma de Alba o el
+    // temporizador de Órbita).
     virtual void backgroundUpdate() {}
+
+    // Si la app tiene un temporizador corriendo en segundo plano mientras la
+    // pantalla esta apagada, indica en cuantos segundos necesita despertar el
+    // timer de light_sleep (0 = sin plazo urgente, usar intervalo por defecto).
+    virtual uint32_t nextBackgroundWakeSec() const { return 0; }
 };

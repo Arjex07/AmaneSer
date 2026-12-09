@@ -1091,24 +1091,40 @@ void SystemCore::loop() {
     }
 
     // 4. Reposo de Ultra Bajo Consumo (Light Sleep de Hardware):
-    // Esperamos tambien a que termine cualquier vibracion haptica (!hapticActive)
-    // para que el motor nunca quede cortado ni zumbando al entrar en light_sleep.
+    // Esperamos a que termine cualquier vibracion (!hapticActive) o melodia
+    // (!melodyActive) y a que no haya enlace BLE activo (!bleActive).
+    // Si el usuario apago manualmente la pantalla con un temporizador en marcha
+    // (p. ej. Orbita), igualmente permitimos light_sleep ajustando el timer al
+    // segundo exacto de finalizacion para ahorrar ~20 mA en el bolsillo.
     const bool pendingWakeGesture =
         (wakeBtnHeldSince != 0) || wakeTouchWasDown || (wakeFirstTapAt != 0);
     const bool usbConnected = (vbusVoltageMv >= 4400 && vbusVoltageMv <= 6000);
-    const bool appKeepsAwake = currentApp && currentApp->keepsAwake();
-    if (!pendingWakeGesture && !hapticActive && !usbConnected && radioSuspended && !appKeepsAwake) {
+    if (!pendingWakeGesture && !hapticActive && !melodyActive && !bleActive &&
+        !usbConnected && radioSuspended) {
       pinMode(GPIO_NUM_2, INPUT_PULLUP);
       pinMode(GPIO_NUM_12, INPUT_PULLUP);
       pinMode(GPIO_NUM_13, INPUT_PULLUP);
 
       if (digitalRead(GPIO_NUM_2) != LOW &&
           digitalRead(GPIO_NUM_12) != LOW && digitalRead(GPIO_NUM_13) != LOW) {
+        uint32_t sleepSec = 30;
+        if (currentApp) {
+          const uint32_t w = currentApp->nextBackgroundWakeSec();
+          if (w > 0 && w < sleepSec) sleepSec = w;
+        }
+        for (AppBase *app : backgroundApps) {
+          if (app) {
+            const uint32_t w = app->nextBackgroundWakeSec();
+            if (w > 0 && w < sleepSec) sleepSec = w;
+          }
+        }
+        if (sleepSec < 1) sleepSec = 1;
+
         gpio_wakeup_enable(GPIO_NUM_2, GPIO_INTR_LOW_LEVEL);   // Botón Superior Izquierdo (BtnA)
         gpio_wakeup_enable(GPIO_NUM_12, GPIO_INTR_LOW_LEVEL);  // Botón Inferior (Power / PMIC IRQ)
         gpio_wakeup_enable(GPIO_NUM_13, GPIO_INTR_LOW_LEVEL);  // Pantalla Táctil (doble toque)
         esp_sleep_enable_gpio_wakeup();
-        esp_sleep_enable_timer_wakeup(30000000ULL); // 30 segundos (3x menos despertares)
+        esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(sleepSec) * 1000000ULL);
         esp_light_sleep_start();
         const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
         const bool btnWake = (digitalRead(GPIO_NUM_2) == LOW) || (digitalRead(GPIO_NUM_12) == LOW);
