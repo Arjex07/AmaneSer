@@ -977,9 +977,13 @@ void SystemCore::loop() {
     // leer M5.Touch dentro de la app activa mientras la pantalla esta apagada.
     if (currentApp) {
       currentApp->backgroundUpdate();
+      if (!isSleeping) return;
     }
     for (AppBase *app : backgroundApps) {
-      if (app && app != currentApp) app->backgroundUpdate();
+      if (app && app != currentApp) {
+        app->backgroundUpdate();
+        if (!isSleeping) return;
+      }
     }
 
     // Garantizar que la radio se apague en reposo si la app activa no requiere enlace vivo y no estamos en portal
@@ -1394,13 +1398,14 @@ void SystemCore::executeHaptic(HapticPattern pattern) {
     addStep(30, 220);
     break;
   case CRESCENDO:
-    addStep(50, 35);
-    addStep(0, 25);
-    addStep(100, 45);
-    addStep(0, 30);
-    addStep(160, 60);
-    addStep(0, 35);
-    addStep(220, 80);
+    // Patron perceptible incluso dentro del bolsillo (~780 ms, picos a 240)
+    addStep(120, 70);
+    addStep(0, 60);
+    addStep(180, 100);
+    addStep(0, 70);
+    addStep(240, 160);
+    addStep(0, 100);
+    addStep(240, 220);
     break;
   }
 
